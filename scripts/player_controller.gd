@@ -1,6 +1,10 @@
 extends CharacterBody3D
 class_name PlayerController
 
+signal health_changed(current_health: float, maximum_health: float)
+signal damage_received(amount: float, source: String)
+signal player_defeated(reason: String)
+
 @export var walk_speed := 2.5
 @export var run_speed := 5.0
 @export var ground_acceleration := 18.0
@@ -16,11 +20,17 @@ class_name PlayerController
 @export var air_acceleration := 4.5
 # Low air drag preserves horizontal momentum after the player releases movement.
 @export var air_deceleration := 1.0
+@export_group("Health and Damage")
+@export var maximum_health := 100.0
+@export var damage_invulnerability_time := 0.65
+
 
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var camera: Camera3D = $CameraPivot/Camera3D
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 
+var current_health := 100.0
+var _last_damage_time := -10.0
 var move_input := Vector2.ZERO
 var crouched := false
 var _camera_touch_index := -1
@@ -34,9 +44,50 @@ var _standing_capsule_height := 1.8
 var _crouching_capsule_height := 1.0
 
 func _ready() -> void:
+	current_health = maximum_health
+	add_to_group("player")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	camera.current = true
 	_jump_start_y = global_position.y
+
+func apply_damage(amount: float, source: String = "unknown") -> bool:
+	if amount <= 0.0 or GameManager.state != GameManager.State.PLAYING:
+		return false
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _last_damage_time < damage_invulnerability_time:
+		return false
+	_last_damage_time = now
+	var actual_damage := minf(amount, current_health)
+	current_health = maxf(0.0, current_health - amount)
+	damage_received.emit(actual_damage, source)
+	health_changed.emit(current_health, maximum_health)
+	if current_health <= 0.0:
+		_defeat("health_depleted")
+	return true
+
+
+func heal(amount: float) -> bool:
+	if amount <= 0.0 or current_health <= 0.0 or GameManager.state != GameManager.State.PLAYING:
+		return false
+	var previous := current_health
+	current_health = minf(maximum_health, current_health + amount)
+	if is_equal_approx(previous, current_health):
+		return false
+	health_changed.emit(current_health, maximum_health)
+	return true
+
+
+func force_defeat(reason: String = "hazard") -> void:
+	if GameManager.state == GameManager.State.PLAYING:
+		_defeat(reason)
+
+
+func _defeat(reason: String) -> void:
+	move_input = Vector2.ZERO
+	velocity = Vector3.ZERO
+	player_defeated.emit(reason)
+	GameManager.mark_player_died()
+
 
 func set_move_input(value: Vector2) -> void:
 	move_input = value.limit_length(1.0)
