@@ -17,6 +17,7 @@ var _margin := 0.0
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	resized.connect(queue_redraw)
+	queue_redraw()
 
 func _layout() -> void:
 	var short_side := minf(size.x, size.y)
