@@ -38,7 +38,8 @@ func request_jump() -> void:
 		velocity.y = sqrt(2.0 * _gravity * jump_height)
 		_last_jump_time = now
 	elif now - _last_jump_time <= double_tap_window and velocity.y > 0.0:
-		velocity.y = sqrt(2.0 * _gravity * double_jump_height)
+		var remaining_height := maxf(0.2, double_jump_height - global_position.y)
+		velocity.y = sqrt(2.0 * _gravity * remaining_height)
 		_last_jump_time = -10.0
 
 func set_crouched(enabled: bool) -> void:
@@ -76,6 +77,8 @@ func _physics_process(delta: float) -> void:
 	if input_vector.length() > 1.0:
 		input_vector = input_vector.normalized()
 	var direction := Vector3(input_vector.x, 0.0, input_vector.y)
+	if direction.length() > 0.05:
+		direction = direction.normalized()
 	var speed := walk_speed if input_vector.length() <= 0.55 else run_speed
 	if crouched:
 		speed = walk_speed * 0.5
