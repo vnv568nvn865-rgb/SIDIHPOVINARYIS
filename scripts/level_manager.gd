@@ -19,3 +19,7 @@ func complete_current_level() -> bool:
 
 func retry_current_level() -> bool:
 	return GameManager.retry_level()
+
+
+func go_to_next_level() -> bool:
+	return GameManager.advance_to_next_level()
