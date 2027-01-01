@@ -29,8 +29,7 @@ func _physics_process(delta: float) -> void:
 	if _player_inside == null or not is_instance_valid(_player_inside):
 		return
 	if hazard_type == HazardType.FIRE_POOL and not has_escape_route:
-		if not _player_inside.is_shield_active():
-			_player_inside.force_defeat("inescapable_fire")
+		_player_inside.force_defeat("inescapable_fire")
 		return
 	_player_inside.apply_damage(damage_per_hit, "fire" if hazard_type == HazardType.FIRE_POOL else "spark", hazard_type == HazardType.FIRE_POOL)
 
@@ -38,7 +37,7 @@ func _physics_process(delta: float) -> void:
 func _on_body_entered(body: Node3D) -> void:
 	if body is PlayerController:
 		_player_inside = body as PlayerController
-		if hazard_type == HazardType.FIRE_POOL and not has_escape_route and not _player_inside.is_shield_active():
+		if hazard_type == HazardType.FIRE_POOL and not has_escape_route:
 			_player_inside.force_defeat("inescapable_fire")
 
 
