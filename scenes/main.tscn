@@ -1,173 +1,114 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/game_root.gd" id="1_root"]
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="2_player"]
 [ext_resource type="Script" path="res://scripts/touch_controls.gd" id="3_controls"]
-[ext_resource type="Script" path="res://scripts/virtual_joystick.gd" id="4_joystick"]
+[ext_resource type="Script" path="res://scripts/touch_overlay.gd" id="4_overlay"]
 
 [sub_resource type="CapsuleShape3D" id="PlayerCapsule"]
 radius = 0.35
 height = 1.8
-
 [sub_resource type="BoxShape3D" id="FloorShape"]
 size = Vector3(24, 0.4, 24)
-
 [sub_resource type="BoxMesh" id="FloorMesh"]
 size = Vector3(24, 0.4, 24)
-
 [sub_resource type="BoxShape3D" id="WallSideShape"]
 size = Vector3(0.4, 4, 24)
-
 [sub_resource type="BoxMesh" id="WallSideMesh"]
 size = Vector3(0.4, 4, 24)
-
 [sub_resource type="BoxShape3D" id="WallEndShape"]
 size = Vector3(24, 4, 0.4)
-
 [sub_resource type="BoxMesh" id="WallEndMesh"]
 size = Vector3(24, 4, 0.4)
-
 [sub_resource type="BoxShape3D" id="BeamShape"]
 size = Vector3(4, 0.35, 0.6)
-
 [sub_resource type="BoxMesh" id="BeamMesh"]
 size = Vector3(4, 0.35, 0.6)
-
 [sub_resource type="BoxShape3D" id="StepShape"]
 size = Vector3(2.2, 0.7, 2.2)
-
 [sub_resource type="BoxMesh" id="StepMesh"]
 size = Vector3(2.2, 0.7, 2.2)
-
 [sub_resource type="StandardMaterial3D" id="FloorMaterial"]
 albedo_color = Color(0.19, 0.23, 0.29, 1)
 roughness = 0.92
-
 [sub_resource type="StandardMaterial3D" id="ObstacleMaterial"]
 albedo_color = Color(0.12, 0.55, 0.9, 1)
 roughness = 0.48
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_root")
-
 [node name="WorldLight" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-48, -28, 0)
 light_energy = 1.25
 shadow_enabled = true
-
 [node name="Floor" type="StaticBody3D" parent="."]
-
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
 shape = SubResource("FloorShape")
-
 [node name="Mesh" type="MeshInstance3D" parent="Floor"]
 mesh = SubResource("FloorMesh")
 surface_material_override/0 = SubResource("FloorMaterial")
-
 [node name="NorthWall" type="StaticBody3D" parent="."]
 position = Vector3(0, 2, -12)
-
 [node name="CollisionShape3D" type="CollisionShape3D" parent="NorthWall"]
 shape = SubResource("WallEndShape")
-
 [node name="Mesh" type="MeshInstance3D" parent="NorthWall"]
 mesh = SubResource("WallEndMesh")
 surface_material_override/0 = SubResource("FloorMaterial")
-
 [node name="SouthWall" type="StaticBody3D" parent="."]
 position = Vector3(0, 2, 12)
-
 [node name="CollisionShape3D" type="CollisionShape3D" parent="SouthWall"]
 shape = SubResource("WallEndShape")
-
 [node name="Mesh" type="MeshInstance3D" parent="SouthWall"]
 mesh = SubResource("WallEndMesh")
 surface_material_override/0 = SubResource("FloorMaterial")
-
 [node name="WestWall" type="StaticBody3D" parent="."]
 position = Vector3(-12, 2, 0)
-
 [node name="CollisionShape3D" type="CollisionShape3D" parent="WestWall"]
 shape = SubResource("WallSideShape")
-
 [node name="Mesh" type="MeshInstance3D" parent="WestWall"]
 mesh = SubResource("WallSideMesh")
 surface_material_override/0 = SubResource("FloorMaterial")
-
 [node name="EastWall" type="StaticBody3D" parent="."]
 position = Vector3(12, 2, 0)
-
 [node name="CollisionShape3D" type="CollisionShape3D" parent="EastWall"]
 shape = SubResource("WallSideShape")
-
 [node name="Mesh" type="MeshInstance3D" parent="EastWall"]
 mesh = SubResource("WallSideMesh")
 surface_material_override/0 = SubResource("FloorMaterial")
-
 [node name="CrouchBeam" type="StaticBody3D" parent="."]
 position = Vector3(0, 1.4, -3)
-
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CrouchBeam"]
 shape = SubResource("BeamShape")
-
 [node name="Mesh" type="MeshInstance3D" parent="CrouchBeam"]
 mesh = SubResource("BeamMesh")
 surface_material_override/0 = SubResource("ObstacleMaterial")
-
 [node name="JumpStep" type="StaticBody3D" parent="."]
 position = Vector3(-3.5, 0.55, -6)
-
 [node name="CollisionShape3D" type="CollisionShape3D" parent="JumpStep"]
 shape = SubResource("StepShape")
-
 [node name="Mesh" type="MeshInstance3D" parent="JumpStep"]
 mesh = SubResource("StepMesh")
 surface_material_override/0 = SubResource("ObstacleMaterial")
-
 [node name="Player" type="CharacterBody3D" parent="."]
 position = Vector3(0, 0.2, 5)
 script = ExtResource("2_player")
-
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
 position = Vector3(0, 0.9, 0)
 shape = SubResource("PlayerCapsule")
-
 [node name="CameraPivot" type="Node3D" parent="Player"]
 position = Vector3(0, 1.62, 0)
-
 [node name="Camera3D" type="Camera3D" parent="Player/CameraPivot"]
 current = true
 fov = 90.0
+keep_aspect = 0
 near = 0.05
-
 [node name="TouchControls" type="CanvasLayer" parent="."]
 script = ExtResource("3_controls")
-
 [node name="UI" type="Control" parent="TouchControls"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 1
-
-[node name="Joystick" type="Control" parent="TouchControls/UI"]
-layout_mode = 0
-offset_left = 24.0
-offset_top = 24.0
-offset_right = 204.0
-offset_bottom = 204.0
-script = ExtResource("4_joystick")
-
-[node name="JumpButton" type="Button" parent="TouchControls/UI"]
-layout_mode = 0
-focus_mode = 0
-theme_override_font_sizes/font_size = 22
-text = "قفز"
-
-[node name="CrouchButton" type="Button" parent="TouchControls/UI"]
-layout_mode = 0
-focus_mode = 0
-toggle_mode = true
-theme_override_font_sizes/font_size = 20
-text = "انحناء"
+mouse_filter = 0
+script = ExtResource("4_overlay")
