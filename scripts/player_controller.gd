@@ -39,6 +39,7 @@ var _protection_remaining := 0.0
 var _shield_remaining := 0.0
 var move_input := Vector2.ZERO
 var crouched := false
+var in_water := false
 var _camera_touch_index := -1
 var _mouse_looking := false
 var _last_jump_time := -10.0
@@ -155,6 +156,8 @@ func set_move_input(value: Vector2) -> void:
 	move_input = value.limit_length(1.0)
 
 func request_jump() -> void:
+	if in_water:
+		return
 	var now := Time.get_ticks_msec() / 1000.0
 	var effective_gravity := _gravity * gravity_scale
 	if is_on_floor():
@@ -166,6 +169,13 @@ func request_jump() -> void:
 		var remaining_height := maxf(0.15, double_jump_height - current_height)
 		velocity.y = sqrt(2.0 * effective_gravity * remaining_height)
 		_last_jump_time = -10.0
+
+func set_in_water(enabled: bool) -> void:
+	in_water = enabled
+	if enabled:
+		velocity.y = 0.0
+		_last_jump_time = -10.0
+
 
 func set_crouched(enabled: bool) -> void:
 	if crouched == enabled:
