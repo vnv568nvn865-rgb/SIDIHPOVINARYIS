@@ -10,8 +10,8 @@ var _touch_index := -1
 var _mouse_active := false
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(180.0, 180.0)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	resized.connect(queue_redraw)
 	queue_redraw()
 
 func _gui_input(event: InputEvent) -> void:
@@ -59,7 +59,7 @@ func _draw() -> void:
 	var radius := minf(size.x, size.y) * 0.38
 	draw_circle(center, radius + 5.0, Color(0.04, 0.06, 0.09, 0.28))
 	draw_circle(center, radius, Color(0.18, 0.22, 0.28, 0.48))
-	draw_arc(center, radius, 0.0, TAU, 64, Color(0.72, 0.8, 0.9, 0.55), 2.0, true)
+	draw_arc(center, radius, 0.0, TAU, 64, Color(0.72, 0.8, 0.9, 0.65), 3.0, true)
 	var knob_center := center + output * radius
-	draw_circle(knob_center, radius * 0.38, Color(0.55, 0.72, 0.9, 0.8))
-	draw_arc(knob_center, radius * 0.38, 0.0, TAU, 48, Color(0.9, 0.96, 1.0, 0.9), 2.0, true)
+	draw_circle(knob_center, radius * 0.38, Color(0.55, 0.72, 0.9, 0.88))
+	draw_arc(knob_center, radius * 0.38, 0.0, TAU, 48, Color(0.9, 0.96, 1.0, 0.95), 3.0, true)
