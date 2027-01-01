@@ -63,10 +63,14 @@ func apply_damage(amount: float, source: String = "unknown", bypass_post_hit_pro
 	var now := Time.get_ticks_msec() / 1000.0
 	if not bypass_post_hit_protection and now - _last_damage_time < damage_invulnerability_time:
 		return false
+	if not bypass_post_hit_protection and now - _last_damage_time < damage_invulnerability_time:
+		return false
 	if not bypass_post_hit_protection:
 		_last_damage_time = now
-		_protection_remaining = damage_invulnerability_time
-		protection_changed.emit(true, _protection_remaining)
+	# Continuous fire may bypass the damage lockout, but every accepted hit
+	# still refreshes the blue protection indicator for its full duration.
+	_protection_remaining = damage_invulnerability_time
+	protection_changed.emit(true, _protection_remaining)
 	var actual_damage := minf(amount, current_health)
 	current_health = maxf(0.0, current_health - amount)
 	damage_received.emit(actual_damage, source)
