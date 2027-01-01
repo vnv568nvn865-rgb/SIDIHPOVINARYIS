@@ -5,7 +5,7 @@ class_name PlayerController
 @export var run_speed := 5.0
 @export var ground_acceleration := 18.0
 @export var ground_deceleration := 22.0
-@export var look_sensitivity := 0.0035
+@export var look_sensitivity := 0.0018
 @export var jump_height := 1.0
 @export var double_jump_height := 2.0
 @export var double_tap_window := 0.30
@@ -77,24 +77,18 @@ func _has_room_to_stand() -> bool:
 	return not blocked
 
 func _physics_process(delta: float) -> void:
-	var input_vector := move_input
-	var input_strength := minf(input_vector.length(), 1.0)
-	var local_direction := Vector3(input_vector.x, 0.0, input_vector.y)
+	var strength := minf(move_input.length(), 1.0)
+	var local_direction := Vector3(move_input.x, 0.0, move_input.y)
 	var direction := camera_pivot.global_basis * local_direction
 	direction.y = 0.0
-	if direction.length_squared() > 0.0025:
-		direction = direction.normalized()
-	else:
-		direction = Vector3.ZERO
-
-	var speed := walk_speed if input_strength <= 0.55 else run_speed
+	direction = direction.normalized() if direction.length_squared() > 0.0025 else Vector3.ZERO
+	var speed := walk_speed if strength <= 0.55 else run_speed
 	if crouched:
 		speed = walk_speed * 0.5
-	var target_velocity := direction * speed * input_strength
+	var target := direction * speed * strength
 	var rate := ground_acceleration if direction != Vector3.ZERO else ground_deceleration
-	velocity.x = move_toward(velocity.x, target_velocity.x, rate * delta)
-	velocity.z = move_toward(velocity.z, target_velocity.z, rate * delta)
-
+	velocity.x = move_toward(velocity.x, target.x, rate * delta)
+	velocity.z = move_toward(velocity.z, target.z, rate * delta)
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 	elif velocity.y < 0.0:
@@ -102,9 +96,9 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 func _unhandled_input(event: InputEvent) -> void:
-	var screen_width := get_viewport().get_visible_rect().size.x
+	var width := get_viewport().get_visible_rect().size.x
 	if event is InputEventScreenTouch:
-		if event.pressed and _camera_touch_index == -1 and event.position.x > screen_width * 0.38:
+		if event.pressed and _camera_touch_index == -1 and event.position.x > width * 0.42:
 			_camera_touch_index = event.index
 		elif not event.pressed and event.index == _camera_touch_index:
 			_camera_touch_index = -1
@@ -116,5 +110,5 @@ func _unhandled_input(event: InputEvent) -> void:
 		_rotate_camera(event.relative)
 
 func _rotate_camera(relative: Vector2) -> void:
-	camera_pivot.rotation.y -= relative.x * look_sensitivity
-	camera.rotation.x = clampf(camera.rotation.x - relative.y * look_sensitivity, deg_to_rad(-85.0), deg_to_rad(85.0))
+	camera_pivot.rotation.y = wrapf(camera_pivot.rotation.y - relative.x * look_sensitivity, -PI, PI)
+	camera.rotation.x = clampf(camera.rotation.x - relative.y * look_sensitivity, deg_to_rad(-75.0), deg_to_rad(75.0))
