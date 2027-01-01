@@ -5,13 +5,17 @@ class_name PlayerController
 @export var run_speed := 5.0
 @export var ground_acceleration := 18.0
 @export var ground_deceleration := 22.0
-# Higher sensitivity means fewer right-side swipes are needed for a full turn.
-@export var look_sensitivity := 0.0054
+# Slightly lower sensitivity for smoother, more measured camera turns.
+@export var look_sensitivity := 0.0045
 @export var jump_height := 1.0
 @export var double_jump_height := 2.0
 @export var double_tap_window := 0.30
-# Shortens airtime and makes falling feel more decisive while preserving target jump heights.
-@export var gravity_scale := 1.45
+# Stronger gravity shortens airtime while the launch velocity preserves jump height.
+@export var gravity_scale := 2.0
+# Air steering is deliberately weaker than ground steering.
+@export var air_acceleration := 4.5
+# Low air drag preserves horizontal momentum after the player releases movement.
+@export var air_deceleration := 1.0
 
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var camera: Camera3D = $CameraPivot/Camera3D
@@ -86,13 +90,23 @@ func _physics_process(delta: float) -> void:
 	var direction := camera_pivot.global_basis * local_direction
 	direction.y = 0.0
 	direction = direction.normalized() if direction.length_squared() > 0.0025 else Vector3.ZERO
+
 	var speed := walk_speed if strength <= 0.55 else run_speed
 	if crouched:
 		speed = walk_speed * 0.5
 	var target := direction * speed * strength
-	var rate := ground_acceleration if direction != Vector3.ZERO else ground_deceleration
-	velocity.x = move_toward(velocity.x, target.x, rate * delta)
-	velocity.z = move_toward(velocity.z, target.z, rate * delta)
+
+	if is_on_floor():
+		var rate := ground_acceleration if direction != Vector3.ZERO else ground_deceleration
+		velocity.x = move_toward(velocity.x, target.x, rate * delta)
+		velocity.z = move_toward(velocity.z, target.z, rate * delta)
+	else:
+		# In the air, steer gently. Releasing the joystick applies only light drag,
+		# so the player continues along the jump's existing horizontal trajectory.
+		var air_rate := air_acceleration if direction != Vector3.ZERO else air_deceleration
+		velocity.x = move_toward(velocity.x, target.x, air_rate * delta)
+		velocity.z = move_toward(velocity.z, target.z, air_rate * delta)
+
 	if not is_on_floor():
 		velocity.y -= _gravity * gravity_scale * delta
 	elif velocity.y < 0.0:
