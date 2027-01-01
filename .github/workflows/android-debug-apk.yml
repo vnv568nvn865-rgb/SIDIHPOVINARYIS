@@ -1,8 +1,7 @@
 name: Build Android APK
 
 on:
-  # APK export is intentionally manual. Pushes still run the lightweight
-  # Godot validation workflow, but do not spend Actions minutes exporting APKs.
+  # APK export is intentionally manual. Pushes run the headless validation workflow.
   workflow_dispatch:
 
 permissions:
@@ -46,6 +45,9 @@ jobs:
           mv "$RUNNER_TEMP"/tpz/templates/* "$TEMPLATES/"
           rm godot.zip templates.tpz
 
+      - name: Run headless preflight before Android export
+        run: bash scripts/ci_preflight.sh
+
       - name: Create debug keystore and editor settings
         run: |
           keytool -genkeypair -keystore "$RUNNER_TEMP/debug.keystore" -storepass android \
@@ -67,7 +69,6 @@ jobs:
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           mkdir -p build
-          godot --headless --path . --import
           godot --headless --path . --export-debug "Android" build/SIDIHPOVINARYIS-debug.apk
           test -s build/SIDIHPOVINARYIS-debug.apk
 
