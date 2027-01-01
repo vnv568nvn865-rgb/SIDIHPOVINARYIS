@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://scripts/game_root.gd" id="1_root"]
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="2_player"]
@@ -13,6 +13,9 @@ radius = 1.0
 [sub_resource type="SphereMesh" id="GoalMesh"]
 radius = 0.55
 height = 1.1
+[sub_resource type="StandardMaterial3D" id="GoalMaterial"]
+albedo_color = Color(0.005, 0.005, 0.008, 1.0)
+roughness = 0.38
 [sub_resource type="CapsuleShape3D" id="PlayerCapsule"]
 radius = 0.35
 height = 1.8
@@ -58,6 +61,7 @@ script = ExtResource("7_level_goal")
 shape = SubResource("GoalShape")
 [node name="Mesh" type="MeshInstance3D" parent="Goal"]
 mesh = SubResource("GoalMesh")
+surface_material_override/0 = SubResource("GoalMaterial")
 
 [node name="WorldLight" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-48, -28, 0)
