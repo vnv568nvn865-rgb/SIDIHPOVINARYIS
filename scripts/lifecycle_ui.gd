@@ -44,8 +44,12 @@ func _build_ui() -> void:
 	add_child(root)
 
 	_protection_frame = Panel.new()
-	_protection_frame.position = Vector2(16.0, 16.0)
-	_protection_frame.size = Vector2(198.0, 30.0)
+	_protection_frame.anchor_left = 1.0
+	_protection_frame.anchor_right = 1.0
+	_protection_frame.offset_left = -198.0
+	_protection_frame.offset_top = 66.0
+	_protection_frame.offset_right = -12.0
+	_protection_frame.offset_bottom = 98.0
 	_protection_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var frame_style := StyleBoxFlat.new()
 	frame_style.bg_color = Color(0.0, 0.0, 0.0, 0.0)
@@ -58,17 +62,24 @@ func _build_ui() -> void:
 
 	_health_bar = ProgressBar.new()
 	_health_bar.show_percentage = false
-	_health_bar.custom_minimum_size = Vector2(190, 22)
-	_health_bar.anchor_left = 0.0
-	_health_bar.anchor_top = 0.0
-	_health_bar.offset_left = 20.0
-	_health_bar.offset_top = 20.0
-	_health_bar.offset_right = 210.0
-	_health_bar.offset_bottom = 42.0
+	_health_bar.custom_minimum_size = Vector2(170, 20)
+	_health_bar.anchor_left = 1.0
+	_health_bar.anchor_right = 1.0
+	_health_bar.offset_left = -190.0
+	_health_bar.offset_top = 72.0
+	_health_bar.offset_right = -20.0
+	_health_bar.offset_bottom = 92.0
 	root.add_child(_health_bar)
 
 	_health_label = Label.new()
-	_health_label.position = Vector2(20.0, 45.0)
+	_health_label.anchor_left = 1.0
+	_health_label.anchor_right = 1.0
+	_health_label.offset_left = -190.0
+	_health_label.offset_top = 96.0
+	_health_label.offset_right = -20.0
+	_health_label.offset_bottom = 120.0
+	_health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_health_label.add_theme_font_size_override("font_size", 16)
 	_health_label.text = "الصحة 100 / 100"
 	root.add_child(_health_label)
 
@@ -80,13 +91,13 @@ func _build_ui() -> void:
 
 	_pause_button = Button.new()
 	_pause_button.text = "Ⅱ"
-	_pause_button.custom_minimum_size = Vector2(64, 58)
+	_pause_button.custom_minimum_size = Vector2(54, 48)
 	_pause_button.anchor_left = 1.0
 	_pause_button.anchor_right = 1.0
-	_pause_button.offset_left = -82.0
-	_pause_button.offset_top = 18.0
-	_pause_button.offset_right = -18.0
-	_pause_button.offset_bottom = 76.0
+	_pause_button.offset_left = -70.0
+	_pause_button.offset_top = 12.0
+	_pause_button.offset_right = -16.0
+	_pause_button.offset_bottom = 60.0
 	_pause_button.pressed.connect(func() -> void: pause_requested.emit())
 	root.add_child(_pause_button)
 
@@ -135,7 +146,6 @@ func _on_health_changed(current: float, maximum: float) -> void:
 	_health_label.text = "الصحة %d / %d" % [roundi(current), roundi(maximum)]
 
 
-	
 func _on_protection_changed(active: bool, _remaining: float) -> void:
 	_damage_protection_active = active
 	_set_protection_frame(_damage_protection_active or _shield_active)
