@@ -39,7 +39,7 @@ func _physics_process(delta: float) -> void:
 	for body in get_overlapping_bodies():
 		if body is PlayerController:
 			var player := body as PlayerController
-			if _can_be_stomped() and player.velocity.y < -0.1 and player.global_position.y > global_position.y + 0.2:
+			if _can_be_stomped() and player.velocity.y < -0.1 and player.global_position.y > global_position.y + 0.05:
 				kill()
 				continue
 			if lethal_plant:
@@ -104,6 +104,9 @@ func _on_body_entered(body: Node3D) -> void:
 	if _dead or not body is PlayerController:
 		return
 	_player_inside = body as PlayerController
+	if _can_be_stomped() and _player_inside.velocity.y < -0.1 and _player_inside.global_position.y > global_position.y + 0.05:
+		kill()
+		return
 	if lethal_plant:
 		if not _player_inside.is_shield_active():
 			_player_inside.force_defeat("carnivorous_plant")
