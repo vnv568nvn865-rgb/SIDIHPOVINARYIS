@@ -1,9 +1,10 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/game_root.gd" id="1_root"]
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="2_player"]
 [ext_resource type="Script" path="res://scripts/touch_controls.gd" id="3_controls"]
 [ext_resource type="Script" path="res://scripts/touch_overlay.gd" id="4_overlay"]
+[ext_resource type="Script" path="res://scripts/level_manager.gd" id="5_level_manager"]
 
 [sub_resource type="CapsuleShape3D" id="PlayerCapsule"]
 radius = 0.35
@@ -37,6 +38,9 @@ roughness = 0.48
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_root")
+[node name="LevelManager" type="Node" parent="."]
+script = ExtResource("5_level_manager")
+
 [node name="WorldLight" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-48, -28, 0)
 light_energy = 1.25
