@@ -85,6 +85,10 @@ func _has_room_to_stand() -> bool:
 	return not blocked
 
 func _physics_process(delta: float) -> void:
+	if GameManager.state != GameManager.State.PLAYING:
+		move_input = Vector2.ZERO
+		velocity = Vector3.ZERO
+		return
 	var strength := minf(move_input.length(), 1.0)
 	var local_direction := Vector3(move_input.x, 0.0, move_input.y)
 	var direction := camera_pivot.global_basis * local_direction
