@@ -94,6 +94,8 @@ func fire_cherry() -> bool:
 		if not node is EnemyController or not is_instance_valid(node):
 			continue
 		var enemy := node as EnemyController
+		if not enemy.visible or not enemy.monitoring:
+			continue
 		var distance := camera.global_position.distance_to(enemy.global_position)
 		if distance < nearest_distance and camera.global_transform.basis.z.dot(camera.global_position.direction_to(enemy.global_position)) < -0.35:
 			nearest = enemy
