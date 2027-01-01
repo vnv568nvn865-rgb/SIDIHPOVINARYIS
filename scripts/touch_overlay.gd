@@ -6,6 +6,7 @@ signal jump_pressed
 signal crouch_toggled(enabled: bool)
 
 var _joystick_touch := -1
+var _joystick_target := Vector2.ZERO
 var _joystick_value := Vector2.ZERO
 var _crouched := false
 var _jump_rect := Rect2()
@@ -14,6 +15,11 @@ var _joystick_center := Vector2.ZERO
 var _joystick_radius := 1.0
 var _margin := 0.0
 
+# Smooths rapid thumb movement without making the controls feel sluggish.
+@export_range(4.0, 24.0, 0.5) var joystick_response := 10.0
+@export_range(0.05, 0.25, 0.01) var joystick_deadzone := 0.13
+@export_range(0.0, 0.06, 0.005) var joystick_inward_offset := 0.025
+
 func _ready() -> void:
 	# Keep the overlay out of GUI hit-testing so unhandled right-side
 	# touches and drags can reach PlayerController for camera look.
@@ -21,11 +27,23 @@ func _ready() -> void:
 	resized.connect(queue_redraw)
 	queue_redraw()
 
+func _process(delta: float) -> void:
+	var blend := 1.0 - exp(-joystick_response * delta)
+	var next_value := _joystick_value.lerp(_joystick_target, blend)
+	if next_value.distance_squared_to(_joystick_target) < 0.0004:
+		next_value = _joystick_target
+	if not next_value.is_equal_approx(_joystick_value):
+		_joystick_value = next_value
+		movement_changed.emit(_joystick_value)
+		queue_redraw()
+
 func _layout() -> void:
 	var short_side := minf(size.x, size.y)
 	_margin = maxf(18.0, short_side * 0.065)
 	_joystick_radius = short_side * 0.16
-	_joystick_center = Vector2(_margin + _joystick_radius, size.y - _margin - _joystick_radius)
+	# Move the complete joystick slightly inward, keeping its original height.
+	var inward := short_side * joystick_inward_offset
+	_joystick_center = Vector2(_margin + _joystick_radius + inward, size.y - _margin - _joystick_radius)
 	var bw := minf(short_side * 0.27, size.x * 0.17)
 	var bh := short_side * 0.19
 	var gap := short_side * 0.04
@@ -63,16 +81,20 @@ func _update_joystick(p: Vector2) -> void:
 	_set_joystick(((p - _joystick_center) / maxf(_joystick_radius, 1.0)).limit_length(1.0))
 
 func _set_joystick(v: Vector2) -> void:
-	_joystick_value = Vector2.ZERO if v.length() < 0.12 else v
-	movement_changed.emit(_joystick_value)
+	_joystick_target = Vector2.ZERO if v.length() < joystick_deadzone else v
 	queue_redraw()
 
 func _draw() -> void:
 	_layout()
-	draw_circle(_joystick_center, _joystick_radius, Color(0.04, 0.07, 0.11, 0.48))
+	# Outer pad: subtle depth and a clear boundary.
+	draw_circle(_joystick_center + Vector2(0.0, 3.0), _joystick_radius, Color(0.0, 0.0, 0.0, 0.20))
+	draw_circle(_joystick_center, _joystick_radius, Color(0.04, 0.07, 0.11, 0.52))
 	draw_arc(_joystick_center, _joystick_radius, 0.0, TAU, 64, Color(0.78, 0.86, 0.96, 0.82), 3.0, true)
+	# Small center marker makes the neutral position easier to judge.
+	draw_circle(_joystick_center, _joystick_radius * 0.055, Color(0.86, 0.92, 1.0, 0.45))
 	var knob := _joystick_center + _joystick_value * _joystick_radius
-	draw_circle(knob, _joystick_radius * 0.40, Color(0.35, 0.62, 0.88, 0.92))
+	draw_circle(knob + Vector2(0.0, 2.0), _joystick_radius * 0.40, Color(0.0, 0.0, 0.0, 0.20))
+	draw_circle(knob, _joystick_radius * 0.40, Color(0.35, 0.62, 0.88, 0.94))
 	draw_arc(knob, _joystick_radius * 0.40, 0.0, TAU, 48, Color(0.94, 0.97, 1.0, 0.95), 3.0, true)
 	_draw_button(_jump_rect, "قفز", false)
 	_draw_button(_crouch_rect, "انحناء", _crouched)
