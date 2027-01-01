@@ -1,11 +1,18 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/game_root.gd" id="1_root"]
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="2_player"]
 [ext_resource type="Script" path="res://scripts/touch_controls.gd" id="3_controls"]
 [ext_resource type="Script" path="res://scripts/touch_overlay.gd" id="4_overlay"]
 [ext_resource type="Script" path="res://scripts/level_manager.gd" id="5_level_manager"]
+[ext_resource type="Script" path="res://scripts/lifecycle_ui.gd" id="6_lifecycle_ui"]
+[ext_resource type="Script" path="res://scripts/level_goal.gd" id="7_level_goal"]
 
+[sub_resource type="SphereShape3D" id="GoalShape"]
+radius = 1.0
+[sub_resource type="SphereMesh" id="GoalMesh"]
+radius = 0.55
+height = 1.1
 [sub_resource type="CapsuleShape3D" id="PlayerCapsule"]
 radius = 0.35
 height = 1.8
@@ -40,6 +47,17 @@ roughness = 0.48
 script = ExtResource("1_root")
 [node name="LevelManager" type="Node" parent="."]
 script = ExtResource("5_level_manager")
+
+[node name="LifecycleUI" type="CanvasLayer" parent="."]
+script = ExtResource("6_lifecycle_ui")
+
+[node name="Goal" type="Area3D" parent="."]
+position = Vector3(0, 0.8, -9)
+script = ExtResource("7_level_goal")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Goal"]
+shape = SubResource("GoalShape")
+[node name="Mesh" type="MeshInstance3D" parent="Goal"]
+mesh = SubResource("GoalMesh")
 
 [node name="WorldLight" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-48, -28, 0)
