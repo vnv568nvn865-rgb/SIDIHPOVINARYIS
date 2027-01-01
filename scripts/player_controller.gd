@@ -63,8 +63,6 @@ func apply_damage(amount: float, source: String = "unknown", bypass_post_hit_pro
 	var now := Time.get_ticks_msec() / 1000.0
 	if not bypass_post_hit_protection and now - _last_damage_time < damage_invulnerability_time:
 		return false
-	if not bypass_post_hit_protection and now - _last_damage_time < damage_invulnerability_time:
-		return false
 	if not bypass_post_hit_protection:
 		_last_damage_time = now
 	# Continuous fire may bypass the damage lockout, but every accepted hit
