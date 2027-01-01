@@ -15,6 +15,7 @@ var _path_index := 1
 var _path_direction := 1
 var _dead := false
 var _player_inside: PlayerController
+var _last_contact_hit: Dictionary = {}
 
 
 func _ready() -> void:
@@ -38,17 +39,27 @@ func _physics_process(delta: float) -> void:
 		return
 	for body in get_overlapping_bodies():
 		if body is PlayerController:
-			var player := body as PlayerController
-			if _can_be_stomped() and player.velocity.y < -0.1 and player.global_position.y > global_position.y + 0.05:
-				kill()
-				continue
-			if lethal_plant:
-				if not player.is_shield_active():
-					player.force_defeat("carnivorous_plant")
-			else:
-				player.apply_damage(player.maximum_health * contact_damage / 100.0, _enemy_source_name())
+			_handle_player_contact(body as PlayerController)
 	if enemy_type == EnemyType.FLYING_WASP or enemy_type == EnemyType.PATROL_CRAB or enemy_type == EnemyType.WATER_FISH:
 		_move_on_path(delta)
+
+
+func _handle_player_contact(player: PlayerController) -> void:
+	if _can_be_stomped() and player.velocity.y < -0.1 and player.global_position.y > global_position.y + 0.05:
+		kill()
+		return
+	if lethal_plant:
+		if not player.is_shield_active():
+			player.force_defeat("carnivorous_plant")
+		return
+
+	var body_id := player.get_instance_id()
+	var now := Time.get_ticks_msec() / 1000.0
+	var previous_hit := float(_last_contact_hit.get(body_id, -1000.0))
+	if now - previous_hit < 1.0:
+		return
+	if player.apply_damage(player.maximum_health * contact_damage / 100.0, _enemy_source_name(), true):
+		_last_contact_hit[body_id] = now
 
 
 func _move_on_path(delta: float) -> void:
@@ -104,18 +115,12 @@ func _on_body_entered(body: Node3D) -> void:
 	if _dead or not body is PlayerController:
 		return
 	_player_inside = body as PlayerController
-	if _can_be_stomped() and _player_inside.velocity.y < -0.1 and _player_inside.global_position.y > global_position.y + 0.05:
-		kill()
-		return
-	if lethal_plant:
-		if not _player_inside.is_shield_active():
-			_player_inside.force_defeat("carnivorous_plant")
-		return
-	_player_inside.apply_damage(_player_inside.maximum_health * contact_damage / 100.0, _enemy_source_name())
+	_handle_player_contact(_player_inside)
 
 
 func _on_body_exited(body: Node3D) -> void:
 	if body == _player_inside:
+		_last_contact_hit.erase(body.get_instance_id())
 		_player_inside = null
 
 
