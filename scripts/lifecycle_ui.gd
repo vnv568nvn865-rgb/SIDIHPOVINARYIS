@@ -17,6 +17,8 @@ var _health_label: Label
 var _damage_flash: ColorRect
 var _protection_frame: Panel
 var _protection_tween: Tween
+var _damage_protection_active := false
+var _shield_active := false
 var _flash_tween: Tween
 
 
@@ -135,11 +137,13 @@ func _on_health_changed(current: float, maximum: float) -> void:
 
 	
 func _on_protection_changed(active: bool, _remaining: float) -> void:
-	_set_protection_frame(active)
+	_damage_protection_active = active
+	_set_protection_frame(_damage_protection_active or _shield_active)
 
 
 func _on_shield_changed(active: bool, _remaining: float) -> void:
-	_set_protection_frame(active)
+	_shield_active = active
+	_set_protection_frame(_damage_protection_active or _shield_active)
 
 
 func _set_protection_frame(active: bool) -> void:
