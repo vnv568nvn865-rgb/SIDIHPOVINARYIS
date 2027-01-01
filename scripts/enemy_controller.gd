@@ -34,6 +34,14 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _dead or GameManager.state != GameManager.State.PLAYING:
 		return
+	for body in get_overlapping_bodies():
+		if body is PlayerController:
+			var player := body as PlayerController
+			if lethal_plant:
+				if not player.is_shield_active():
+					player.force_defeat("carnivorous_plant")
+			else:
+				player.apply_damage(contact_damage, _enemy_source_name())
 	if enemy_type == EnemyType.FLYING_WASP or enemy_type == EnemyType.PATROL_CRAB or enemy_type == EnemyType.WATER_FISH:
 		_move_on_path(delta)
 
