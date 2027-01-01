@@ -46,7 +46,7 @@ func _physics_process(delta: float) -> void:
 				if not player.is_shield_active():
 					player.force_defeat("carnivorous_plant")
 			else:
-				player.apply_damage(contact_damage, _enemy_source_name())
+				player.apply_damage(player.maximum_health * contact_damage / 100.0, _enemy_source_name())
 	if enemy_type == EnemyType.FLYING_WASP or enemy_type == EnemyType.PATROL_CRAB or enemy_type == EnemyType.WATER_FISH:
 		_move_on_path(delta)
 
@@ -108,7 +108,7 @@ func _on_body_entered(body: Node3D) -> void:
 		if not _player_inside.is_shield_active():
 			_player_inside.force_defeat("carnivorous_plant")
 		return
-	_player_inside.apply_damage(contact_damage, _enemy_source_name())
+	_player_inside.apply_damage(_player_inside.maximum_health * contact_damage / 100.0, _enemy_source_name())
 
 
 func _on_body_exited(body: Node3D) -> void:
