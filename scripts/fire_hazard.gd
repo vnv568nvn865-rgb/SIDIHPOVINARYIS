@@ -8,6 +8,8 @@ enum HazardType { FIRE_POOL, SPARK_EMITTER }
 @export_range(1.0, 100.0, 1.0) var damage_per_hit := 20.0
 @export var has_escape_route := true
 @export_range(0.2, 10.0, 0.1) var spark_interval := 1.5
+@export var spark_direction := Vector3.FORWARD
+@export_range(1.0, 12.0, 0.5) var spark_visual_distance := 4.0
 
 var _elapsed := 0.0
 var _player_inside: PlayerController
@@ -26,12 +28,35 @@ func _physics_process(delta: float) -> void:
 	if _elapsed < interval:
 		return
 	_elapsed = 0.0
+	if hazard_type == HazardType.SPARK_EMITTER:
+		_emit_spark_visual()
 	if _player_inside == null or not is_instance_valid(_player_inside):
 		return
 	if hazard_type == HazardType.FIRE_POOL and not has_escape_route:
 		_player_inside.force_defeat("inescapable_fire")
 		return
-	_player_inside.apply_damage(damage_per_hit, "fire" if hazard_type == HazardType.FIRE_POOL else "spark", hazard_type == HazardType.FIRE_POOL)
+	_player_inside.apply_damage(_player_inside.maximum_health * damage_per_hit / 100.0, "fire" if hazard_type == HazardType.FIRE_POOL else "spark", hazard_type == HazardType.FIRE_POOL)
+
+
+func _emit_spark_visual() -> void:
+	var spark := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.11
+	mesh.height = 0.22
+	spark.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(1.0, 0.35, 0.04)
+	material.emission_enabled = true
+	material.emission = Color(1.0, 0.12, 0.01) * 2.0
+	spark.material_override = material
+	get_tree().current_scene.add_child(spark)
+	spark.global_position = global_position
+	var direction := spark_direction.normalized()
+	if direction == Vector3.ZERO:
+		direction = Vector3.FORWARD
+	var tween := create_tween()
+	tween.tween_property(spark, "global_position", global_position + direction * spark_visual_distance, 0.45)
+	tween.tween_callback(spark.queue_free)
 
 
 func _on_body_entered(body: Node3D) -> void:
