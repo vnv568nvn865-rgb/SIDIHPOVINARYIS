@@ -26,7 +26,7 @@ func _physics_process(_delta: float) -> void:
 	if player.global_position.y < fall_death_height:
 		_death_reported = true
 		player.set_move_input(Vector2.ZERO)
-		level_manager.notify_player_died()
+		player.force_defeat("fall")
 
 
 func _on_pause_requested() -> void:
