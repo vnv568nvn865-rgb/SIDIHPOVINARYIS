@@ -19,6 +19,10 @@ func _ready() -> void:
 	if hazard_type == HazardType.FIRE_POOL:
 		body_entered.connect(_on_body_entered)
 		body_exited.connect(_on_body_exited)
+	else:
+		# The emitter itself is not a damage zone; only launched sparks collide.
+		monitoring = false
+		monitorable = false
 
 
 func _physics_process(delta: float) -> void:
@@ -51,6 +55,7 @@ func _emit_spark() -> void:
 func _on_body_entered(body: Node3D) -> void:
 	if body is PlayerController:
 		_player_inside = body as PlayerController
+		_elapsed = 0.0
 		if not has_escape_route:
 			_player_inside.force_defeat("inescapable_fire")
 
