@@ -4,6 +4,8 @@ class_name PlayerController
 signal health_changed(current_health: float, maximum_health: float)
 signal damage_received(amount: float, source: String)
 signal player_defeated(reason: String)
+signal protection_changed(active: bool, remaining: float)
+signal shield_changed(active: bool, remaining: float)
 
 @export var walk_speed := 2.5
 @export var run_speed := 5.0
@@ -22,7 +24,9 @@ signal player_defeated(reason: String)
 @export var air_deceleration := 1.0
 @export_group("Health and Damage")
 @export var maximum_health := 100.0
-@export var damage_invulnerability_time := 0.65
+@export var damage_invulnerability_time := 3.0
+@export var shield_duration := 10.0
+@export var cherry_target_range := 25.0
 
 
 @onready var camera_pivot: Node3D = $CameraPivot
@@ -31,6 +35,8 @@ signal player_defeated(reason: String)
 
 var current_health := 100.0
 var _last_damage_time := -10.0
+var _protection_remaining := 0.0
+var _shield_remaining := 0.0
 var move_input := Vector2.ZERO
 var crouched := false
 var _camera_touch_index := -1
@@ -51,12 +57,14 @@ func _ready() -> void:
 	_jump_start_y = global_position.y
 
 func apply_damage(amount: float, source: String = "unknown") -> bool:
-	if amount <= 0.0 or GameManager.state != GameManager.State.PLAYING:
+	if amount <= 0.0 or GameManager.state != GameManager.State.PLAYING or is_shield_active():
 		return false
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - _last_damage_time < damage_invulnerability_time:
 		return false
 	_last_damage_time = now
+	_protection_remaining = damage_invulnerability_time
+	protection_changed.emit(true, _protection_remaining)
 	var actual_damage := minf(amount, current_health)
 	current_health = maxf(0.0, current_health - amount)
 	damage_received.emit(actual_damage, source)
@@ -64,6 +72,57 @@ func apply_damage(amount: float, source: String = "unknown") -> bool:
 	if current_health <= 0.0:
 		_defeat("health_depleted")
 	return true
+
+
+func activate_shield(duration: float = -1.0) -> void:
+	_shield_remaining = shield_duration if duration <= 0.0 else duration
+	shield_changed.emit(true, _shield_remaining)
+
+
+func is_shield_active() -> bool:
+	return _shield_remaining > 0.0
+
+
+func fire_cherry() -> bool:
+	if GameManager.state != GameManager.State.PLAYING:
+		return false
+	var nearest: EnemyController
+	var nearest_distance := cherry_target_range
+	for node in get_tree().get_nodes_in_group("enemies"):
+		if not node is EnemyController or not is_instance_valid(node):
+			continue
+		var enemy := node as EnemyController
+		var distance := camera.global_position.distance_to(enemy.global_position)
+		if distance < nearest_distance and camera.global_transform.basis.z.dot(camera.global_position.direction_to(enemy.global_position)) < -0.35:
+			nearest = enemy
+			nearest_distance = distance
+	if nearest == null:
+		return false
+	var projectile := CherryProjectile.new()
+	projectile.global_position = camera.global_position - camera.global_transform.basis.z * 0.65
+	get_tree().current_scene.add_child(projectile)
+	projectile.set_target(nearest)
+	var visual := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.13
+	sphere.height = 0.26
+	visual.mesh = sphere
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.9, 0.08, 0.12)
+	material.emission_enabled = true
+	material.emission = Color(0.35, 0.01, 0.02)
+	visual.material_override = material
+	projectile.add_child(visual)
+	return true
+
+
+func _process(delta: float) -> void:
+	if _protection_remaining > 0.0:
+		_protection_remaining = maxf(0.0, _protection_remaining - delta)
+		protection_changed.emit(_protection_remaining > 0.0, _protection_remaining)
+	if _shield_remaining > 0.0:
+		_shield_remaining = maxf(0.0, _shield_remaining - delta)
+		shield_changed.emit(_shield_remaining > 0.0, _shield_remaining)
 
 
 func heal(amount: float) -> bool:
