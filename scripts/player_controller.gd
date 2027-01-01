@@ -5,10 +5,13 @@ class_name PlayerController
 @export var run_speed := 5.0
 @export var ground_acceleration := 18.0
 @export var ground_deceleration := 22.0
-@export var look_sensitivity := 0.0018
+# Higher sensitivity means fewer right-side swipes are needed for a full turn.
+@export var look_sensitivity := 0.0054
 @export var jump_height := 1.0
 @export var double_jump_height := 2.0
 @export var double_tap_window := 0.30
+# Shortens airtime and makes falling feel more decisive while preserving target jump heights.
+@export var gravity_scale := 1.45
 
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var camera: Camera3D = $CameraPivot/Camera3D
@@ -36,14 +39,15 @@ func set_move_input(value: Vector2) -> void:
 
 func request_jump() -> void:
 	var now := Time.get_ticks_msec() / 1000.0
+	var effective_gravity := _gravity * gravity_scale
 	if is_on_floor():
 		_jump_start_y = global_position.y
-		velocity.y = sqrt(2.0 * _gravity * jump_height)
+		velocity.y = sqrt(2.0 * effective_gravity * jump_height)
 		_last_jump_time = now
 	elif now - _last_jump_time <= double_tap_window and velocity.y > 0.0:
 		var current_height := maxf(0.0, global_position.y - _jump_start_y)
 		var remaining_height := maxf(0.15, double_jump_height - current_height)
-		velocity.y = sqrt(2.0 * _gravity * remaining_height)
+		velocity.y = sqrt(2.0 * effective_gravity * remaining_height)
 		_last_jump_time = -10.0
 
 func set_crouched(enabled: bool) -> void:
@@ -90,7 +94,7 @@ func _physics_process(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, target.x, rate * delta)
 	velocity.z = move_toward(velocity.z, target.z, rate * delta)
 	if not is_on_floor():
-		velocity.y -= _gravity * delta
+		velocity.y -= _gravity * gravity_scale * delta
 	elif velocity.y < 0.0:
 		velocity.y = 0.0
 	move_and_slide()
