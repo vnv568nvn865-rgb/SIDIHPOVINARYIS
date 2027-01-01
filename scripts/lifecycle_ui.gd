@@ -147,6 +147,8 @@ func _on_shield_changed(active: bool, _remaining: float) -> void:
 
 
 func _set_protection_frame(active: bool) -> void:
+	if _protection_frame.visible == active:
+		return
 	if _protection_tween != null and _protection_tween.is_running():
 		_protection_tween.kill()
 	_protection_frame.visible = active
