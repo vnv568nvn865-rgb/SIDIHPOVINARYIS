@@ -1,0 +1,201 @@
+[gd_scene load_steps=31 format=3]
+
+[ext_resource type="Script" path="res://scripts/game_root.gd" id="root"]
+[ext_resource type="Script" path="res://scripts/player_controller.gd" id="player"]
+[ext_resource type="Script" path="res://scripts/touch_controls.gd" id="controls"]
+[ext_resource type="Script" path="res://scripts/touch_overlay.gd" id="overlay"]
+[ext_resource type="Script" path="res://scripts/level_manager.gd" id="level_manager"]
+[ext_resource type="Script" path="res://scripts/lifecycle_ui.gd" id="lifecycle_ui"]
+[ext_resource type="Script" path="res://scripts/level_goal.gd" id="goal_script"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/wasp.tscn" id="wasp_scene"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/crab.tscn" id="crab_scene"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/fish.tscn" id="fish_scene"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/venus_flytrap.tscn" id="plant_scene"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/fire_pool.tscn" id="fire_scene"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/spark_emitter.tscn" id="spark_scene"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/water_zone.tscn" id="water_scene"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/shield_pickup.tscn" id="shield_scene"]
+[ext_resource type="Script" path="res://scripts/enemy_spawn_trigger.gd" id="spawn_script"]
+
+[sub_resource type="CapsuleShape3D" id="PlayerCapsule"]
+radius = 0.35
+height = 1.8
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(8, 0.4, 112)
+[sub_resource type="BoxMesh" id="FloorMesh"]
+size = Vector3(8, 0.4, 112)
+[sub_resource type="BoxShape3D" id="WallShape"]
+size = Vector3(0.4, 4, 112)
+[sub_resource type="BoxMesh" id="WallMesh"]
+size = Vector3(0.4, 4, 112)
+[sub_resource type="BoxShape3D" id="BeamShape"]
+size = Vector3(4.5, 0.35, 0.6)
+[sub_resource type="BoxMesh" id="BeamMesh"]
+size = Vector3(4.5, 0.35, 0.6)
+[sub_resource type="BoxShape3D" id="StepShape"]
+size = Vector3(1.6, 0.7, 1.6)
+[sub_resource type="BoxMesh" id="StepMesh"]
+size = Vector3(1.6, 0.7, 1.6)
+[sub_resource type="BoxShape3D" id="SpawnShape"]
+size = Vector3(6, 3, 2)
+[sub_resource type="SphereShape3D" id="GoalShape"]
+radius = 1.0
+[sub_resource type="SphereMesh" id="GoalMesh"]
+radius = 0.55
+height = 1.1
+[sub_resource type="StandardMaterial3D" id="FloorMaterial"]
+albedo_color = Color(0.16, 0.2, 0.25, 1)
+roughness = 0.92
+[sub_resource type="StandardMaterial3D" id="WallMaterial"]
+albedo_color = Color(0.08, 0.12, 0.18, 1)
+roughness = 0.85
+[sub_resource type="StandardMaterial3D" id="ObstacleMaterial"]
+albedo_color = Color(0.12, 0.55, 0.9, 1)
+roughness = 0.48
+[sub_resource type="StandardMaterial3D" id="GoalMaterial"]
+albedo_color = Color(0.005, 0.005, 0.008, 1)
+roughness = 0.38
+
+[node name="CombatTest" type="Node3D"]
+script = ExtResource("root")
+
+[node name="LevelManager" type="Node" parent="."]
+script = ExtResource("level_manager")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(0, 0.2, 42)
+groups = ["player"]
+script = ExtResource("player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("PlayerCapsule")
+
+[node name="CameraPivot" type="Node3D" parent="Player"]
+position = Vector3(0, 1.62, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Player/CameraPivot"]
+current = true
+fov = 90.0
+keep_aspect = 0
+near = 0.05
+
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, 0, -10)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("FloorShape")
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("FloorMesh")
+surface_material_override/0 = SubResource("FloorMaterial")
+
+[node name="WestWall" type="StaticBody3D" parent="."]
+position = Vector3(-4.2, 2, -10)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WestWall"]
+shape = SubResource("WallShape")
+[node name="Mesh" type="MeshInstance3D" parent="WestWall"]
+mesh = SubResource("WallMesh")
+surface_material_override/0 = SubResource("WallMaterial")
+
+[node name="EastWall" type="StaticBody3D" parent="."]
+position = Vector3(4.2, 2, -10)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EastWall"]
+shape = SubResource("WallShape")
+[node name="Mesh" type="MeshInstance3D" parent="EastWall"]
+mesh = SubResource("WallMesh")
+surface_material_override/0 = SubResource("WallMaterial")
+
+[node name="CrouchBeam" type="StaticBody3D" parent="."]
+position = Vector3(0, 1.48, 32)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CrouchBeam"]
+shape = SubResource("BeamShape")
+[node name="Mesh" type="MeshInstance3D" parent="CrouchBeam"]
+mesh = SubResource("BeamMesh")
+surface_material_override/0 = SubResource("ObstacleMaterial")
+
+[node name="JumpStep" type="StaticBody3D" parent="."]
+position = Vector3(-2.1, 0.35, 27)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="JumpStep"]
+shape = SubResource("StepShape")
+[node name="Mesh" type="MeshInstance3D" parent="JumpStep"]
+mesh = SubResource("StepMesh")
+surface_material_override/0 = SubResource("ObstacleMaterial")
+
+[node name="Crab" parent="." instance=ExtResource("crab_scene")]
+position = Vector3(0, 0.45, 21)
+path_points = PackedVector3Array(Vector3(-1.5, 0.45, 21), Vector3(1.5, 0.45, 21))
+
+[node name="Wasp" parent="." instance=ExtResource("wasp_scene")]
+start_hidden = true
+path_points = PackedVector3Array(Vector3(-1.2, 1.8, -12), Vector3(-1.2, 1.8, -7), Vector3(-1.2, 1.8, -2))
+
+[node name="WaspSpawnTrigger" type="Area3D" parent="."]
+position = Vector3(0, 1, 7)
+script = ExtResource("spawn_script")
+enemy = NodePath("../Wasp")
+saved_point_index = 0
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WaspSpawnTrigger"]
+shape = SubResource("SpawnShape")
+
+[node name="PlantCherryTest" parent="." instance=ExtResource("plant_scene")]
+position = Vector3(0, 0.7, -16)
+
+[node name="ShieldBeforePlant" parent="." instance=ExtResource("shield_scene")]
+position = Vector3(0, 0.8, -20)
+
+[node name="PlantShieldTest" parent="." instance=ExtResource("plant_scene")]
+position = Vector3(0, 0.7, -24)
+
+[node name="WaterZone" parent="." instance=ExtResource("water_scene")]
+position = Vector3(0, 0.8, -34)
+scale = Vector3(1.4, 1, 1)
+
+[node name="Fish" parent="." instance=ExtResource("fish_scene")]
+position = Vector3(0, 0.65, -34)
+path_points = PackedVector3Array(Vector3(-1.3, 0.65, -31), Vector3(1.3, 0.65, -37))
+
+[node name="ShieldBeforeSparks" parent="." instance=ExtResource("shield_scene")]
+position = Vector3(0, 0.8, -44)
+
+[node name="SparkEmitter" parent="." instance=ExtResource("spark_scene")]
+position = Vector3(-2.8, 1.35, -50)
+spark_direction = Vector3(1, 0, 0)
+spark_visual_distance = 6.0
+spark_interval = 1.5
+
+[node name="FirePoolEscape" parent="." instance=ExtResource("fire_scene")]
+position = Vector3(0, 0.12, -57)
+scale = Vector3(1.7, 1, 1.7)
+has_escape_route = true
+
+[node name="FirePoolLethalSide" parent="." instance=ExtResource("fire_scene")]
+position = Vector3(3.0, 0.12, -60)
+scale = Vector3(0.65, 1, 0.65)
+has_escape_route = false
+
+[node name="Goal" type="Area3D" parent="."]
+position = Vector3(0, 0.8, -64)
+script = ExtResource("goal_script")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Goal"]
+shape = SubResource("GoalShape")
+[node name="Mesh" type="MeshInstance3D" parent="Goal"]
+mesh = SubResource("GoalMesh")
+surface_material_override/0 = SubResource("GoalMaterial")
+
+[node name="WorldLight" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, -28, 0)
+light_energy = 1.25
+shadow_enabled = true
+
+[node name="LifecycleUI" type="CanvasLayer" parent="."]
+script = ExtResource("lifecycle_ui")
+
+[node name="TouchControls" type="CanvasLayer" parent="."]
+script = ExtResource("controls")
+[node name="UI" type="Control" parent="TouchControls"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("overlay")
