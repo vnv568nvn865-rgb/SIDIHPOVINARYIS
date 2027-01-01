@@ -5,12 +5,7 @@ signal level_started(level_number: int)
 signal level_completed(level_number: int)
 signal unlocked_level_changed(highest_unlocked_level: int)
 
-enum State {
-	PLAYING,
-	PAUSED,
-	DYING,
-	COMPLETED,
-}
+enum State { PLAYING, PAUSED, DYING, COMPLETED }
 
 const SAVE_PATH := "user://player_progress.cfg"
 const SAVE_SECTION := "progress"
@@ -31,14 +26,15 @@ func start_level(level_number: int = 0) -> void:
 	if level_number > 0:
 		current_level = clampi(level_number, 1, MAX_LEVELS)
 	_set_state(State.PLAYING)
+	get_tree().paused = false
 	level_started.emit(current_level)
 
 
 func pause_game() -> bool:
 	if state != State.PLAYING:
 		return false
-	get_tree().paused = true
 	_set_state(State.PAUSED)
+	get_tree().paused = true
 	return true
 
 
@@ -62,8 +58,7 @@ func retry_level() -> bool:
 		return false
 	get_tree().paused = false
 	_set_state(State.PLAYING)
-	var result := get_tree().reload_current_scene()
-	return result == OK
+	return get_tree().reload_current_scene() == OK
 
 
 func complete_level() -> bool:
@@ -78,6 +73,15 @@ func complete_level() -> bool:
 	return true
 
 
+func advance_to_next_level() -> bool:
+	if state != State.COMPLETED or current_level >= MAX_LEVELS:
+		return false
+	current_level += 1
+	_set_state(State.PLAYING)
+	get_tree().paused = false
+	return get_tree().reload_current_scene() == OK
+
+
 func _set_state(next_state: State) -> void:
 	if state == next_state:
 		return
@@ -88,14 +92,9 @@ func _set_state(next_state: State) -> void:
 
 func _load_progress() -> void:
 	var config := ConfigFile.new()
-	var error := config.load(SAVE_PATH)
-	if error != OK:
+	if config.load(SAVE_PATH) != OK:
 		return
-	highest_unlocked_level = clampi(
-		int(config.get_value(SAVE_SECTION, SAVE_KEY, 1)),
-		1,
-		MAX_LEVELS
-	)
+	highest_unlocked_level = clampi(int(config.get_value(SAVE_SECTION, SAVE_KEY, 1)), 1, MAX_LEVELS)
 
 
 func _save_progress() -> void:
