@@ -1,0 +1,107 @@
+extends Area3D
+class_name EnemyController
+
+enum EnemyType { FLYING_WASP, PATROL_CRAB, WATER_FISH, CARNIVOROUS_PLANT }
+
+@export var enemy_type: EnemyType = EnemyType.FLYING_WASP
+@export_range(0.0, 100.0, 1.0) var contact_damage := 20.0
+@export_range(0.1, 12.0, 0.1) var movement_speed := 2.0
+@export var path_points: PackedVector3Array = PackedVector3Array()
+@export var start_hidden := false
+@export var one_way_path := true
+@export var lethal_plant := false
+
+var _path_index := 1
+var _path_direction := 1
+var _dead := false
+var _player_inside: PlayerController
+
+
+func _ready() -> void:
+	add_to_group("enemies")
+	monitoring = true
+	monitorable = true
+	visible = not start_hidden
+	body_entered.connect(_on_body_entered)
+	body_exited.connect(_on_body_exited)
+	if enemy_type == EnemyType.CARNIVOROUS_PLANT:
+		lethal_plant = true
+		movement_speed = 0.0
+	if path_points.size() > 0:
+		global_position = path_points[0]
+
+
+func _physics_process(delta: float) -> void:
+	if _dead or GameManager.state != GameManager.State.PLAYING:
+		return
+	if enemy_type == EnemyType.FLYING_WASP or enemy_type == EnemyType.PATROL_CRAB or enemy_type == EnemyType.WATER_FISH:
+		_move_on_path(delta)
+
+
+func _move_on_path(delta: float) -> void:
+	if path_points.size() < 2:
+		return
+	var target_index := clampi(_path_index, 0, path_points.size() - 1)
+	var target := path_points[target_index]
+	global_position = global_position.move_toward(target, movement_speed * delta)
+	if global_position.distance_to(target) <= 0.04:
+		if enemy_type == EnemyType.FLYING_WASP and one_way_path:
+			if target_index >= path_points.size() - 1:
+				queue_free()
+				return
+			_path_index += 1
+		else:
+			if target_index >= path_points.size() - 1:
+				_path_direction = -1
+			elif target_index <= 0:
+				_path_direction = 1
+			_path_index = target_index + _path_direction
+
+
+func activate_at_saved_point(point_index: int) -> void:
+	if point_index < 0 or point_index >= path_points.size():
+		return
+	global_position = path_points[point_index]
+	_path_index = mini(point_index + 1, path_points.size() - 1)
+	_dead = false
+	visible = true
+	set_deferred("monitoring", true)
+
+
+func kill() -> void:
+	if _dead:
+		return
+	_dead = true
+	monitoring = false
+	monitorable = false
+	if enemy_type == EnemyType.FLYING_WASP or enemy_type == EnemyType.WATER_FISH:
+		var fall_tween := create_tween()
+		fall_tween.tween_property(self, "position:y", position.y - 8.0, 0.65)
+		fall_tween.tween_callback(queue_free)
+	else:
+		queue_free()
+
+
+func _on_body_entered(body: Node3D) -> void:
+	if _dead or not body is PlayerController:
+		return
+	_player_inside = body as PlayerController
+	if lethal_plant:
+		if not _player_inside.is_shield_active():
+			_player_inside.force_defeat("carnivorous_plant")
+		return
+	_player_inside.apply_damage(contact_damage, _enemy_source_name())
+
+
+func _on_body_exited(body: Node3D) -> void:
+	if body == _player_inside:
+		_player_inside = null
+
+
+func _enemy_source_name() -> String:
+	match enemy_type:
+		EnemyType.FLYING_WASP: return "wasp"
+		EnemyType.PATROL_CRAB: return "crab"
+		EnemyType.WATER_FISH: return "fish"
+		EnemyType.CARNIVOROUS_PLANT: return "plant"
+	return "enemy"
