@@ -1,3 +1,35 @@
 [gd_scene format=3]
 
+[sub_resource type="BoxMesh" id="BoxMesh_TestCube"]
+size = Vector3(2, 2, 2)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_TestFloor"]
+size = Vector2(12, 12)
+
+[sub_resource type="StandardMaterial3D" id="Material_TestCube"]
+albedo_color = Color(0.12, 0.55, 0.9, 1)
+
+[sub_resource type="StandardMaterial3D" id="Material_TestFloor"]
+albedo_color = Color(0.24, 0.27, 0.31, 1)
+roughness = 0.9
+
 [node name="Main" type="Node3D"]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 2.5, 6)
+current = true
+fov = 70.0
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-45, -30, 0)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="TestCube" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_TestCube")
+surface_material_override/0 = SubResource("Material_TestCube")
+
+[node name="TestFloor" type="MeshInstance3D" parent="."]
+position = Vector3(0, -1.05, 0)
+mesh = SubResource("PlaneMesh_TestFloor")
+surface_material_override/0 = SubResource("Material_TestFloor")
