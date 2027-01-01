@@ -4,6 +4,7 @@ class_name TouchOverlay
 signal movement_changed(value: Vector2)
 signal jump_pressed
 signal crouch_toggled(enabled: bool)
+signal cherry_pressed
 
 var _joystick_touch := -1
 var _joystick_target := Vector2.ZERO
@@ -11,6 +12,7 @@ var _joystick_value := Vector2.ZERO
 var _crouched := false
 var _jump_rect := Rect2()
 var _crouch_rect := Rect2()
+var _cherry_rect := Rect2()
 var _joystick_center := Vector2.ZERO
 var _joystick_radius := 1.0
 var _margin := 0.0
@@ -51,6 +53,7 @@ func _layout() -> void:
 	var top := size.y - _margin - bh
 	_crouch_rect = Rect2(Vector2(right - bw, top), Vector2(bw, bh))
 	_jump_rect = Rect2(Vector2(right - bw * 2.0 - gap, top), Vector2(bw, bh))
+	_cherry_rect = Rect2(Vector2(right - bw * 3.0 - gap * 2.0, top), Vector2(bw, bh))
 
 func _input(event: InputEvent) -> void:
 	_layout()
@@ -63,6 +66,9 @@ func _input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 			elif _jump_rect.has_point(p):
 				jump_pressed.emit()
+				get_viewport().set_input_as_handled()
+			elif _cherry_rect.has_point(p):
+				cherry_pressed.emit()
 				get_viewport().set_input_as_handled()
 			elif _crouch_rect.has_point(p):
 				_crouched = not _crouched
@@ -97,6 +103,7 @@ func _draw() -> void:
 	draw_circle(knob, _joystick_radius * 0.40, Color(0.35, 0.62, 0.88, 0.94))
 	draw_arc(knob, _joystick_radius * 0.40, 0.0, TAU, 48, Color(0.94, 0.97, 1.0, 0.95), 3.0, true)
 	_draw_button(_jump_rect, "قفز", false)
+	_draw_button(_cherry_rect, "كرز", false)
 	_draw_button(_crouch_rect, "انحناء", _crouched)
 
 func _draw_button(r: Rect2, label: String, active: bool) -> void:
