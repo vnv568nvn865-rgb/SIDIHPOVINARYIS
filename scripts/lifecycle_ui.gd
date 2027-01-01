@@ -1,4 +1,5 @@
 extends CanvasLayer
+class_name LifecycleUI
 
 signal pause_requested
 signal resume_requested
