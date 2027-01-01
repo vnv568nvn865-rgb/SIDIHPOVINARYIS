@@ -1,9 +1,9 @@
 name: Build Android APK
 
 on:
+  # APK export is intentionally manual. Pushes still run the lightweight
+  # Godot validation workflow, but do not spend Actions minutes exporting APKs.
   workflow_dispatch:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
