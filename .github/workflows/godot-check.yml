@@ -28,8 +28,5 @@ jobs:
           echo "$PWD/godot-bin" >> "$GITHUB_PATH"
           mv godot-bin/Godot_v4.8-stable_linux.x86_64 godot-bin/godot
 
-      - name: Import project resources
-        run: godot --headless --editor --path . --quit
-
-      - name: Check main scene
-        run: test -f scenes/main.tscn
+      - name: Run headless preflight checks
+        run: bash scripts/ci_preflight.sh
