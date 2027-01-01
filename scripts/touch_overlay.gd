@@ -15,7 +15,9 @@ var _joystick_radius := 1.0
 var _margin := 0.0
 
 func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_STOP
+	# Keep the overlay out of GUI hit-testing so unhandled right-side
+	# touches and drags can reach PlayerController for camera look.
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	resized.connect(queue_redraw)
 	queue_redraw()
 
