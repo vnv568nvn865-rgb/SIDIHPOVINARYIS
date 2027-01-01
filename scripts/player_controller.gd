@@ -120,10 +120,12 @@ func fire_cherry() -> bool:
 func _process(delta: float) -> void:
 	if _protection_remaining > 0.0:
 		_protection_remaining = maxf(0.0, _protection_remaining - delta)
-		protection_changed.emit(_protection_remaining > 0.0, _protection_remaining)
+		if is_zero_approx(_protection_remaining):
+			protection_changed.emit(false, 0.0)
 	if _shield_remaining > 0.0:
 		_shield_remaining = maxf(0.0, _shield_remaining - delta)
-		shield_changed.emit(_shield_remaining > 0.0, _shield_remaining)
+		if is_zero_approx(_shield_remaining):
+			shield_changed.emit(false, 0.0)
 
 
 func heal(amount: float) -> bool:
