@@ -84,28 +84,33 @@ func _on_state_changed(_previous: int, _next: int) -> void:
 
 func _refresh() -> void:
 	var state: int = GameManager.state
-	_pause_button.visible = state == GameManager.State.PLAYING or state == GameManager.State.PAUSED
+	_pause_button.visible = state == GameManager.State.PLAYING
 	_panel.visible = state != GameManager.State.PLAYING
 	match state:
 		GameManager.State.PLAYING:
+			_primary_button.disabled = false
 			return
 		GameManager.State.PAUSED:
+			_primary_button.disabled = false
 			_title.text = "اللعبة متوقفة"
 			_description.text = "يمكنك متابعة المرحلة عندما تكون مستعداً."
 			_primary_button.text = "متابعة"
 			_secondary_button.visible = true
 		GameManager.State.DYING:
+			_primary_button.disabled = false
 			_title.text = "انتهت المحاولة"
 			_description.text = "سقطت خارج حدود المرحلة. أعد المحاولة للبدء من جديد."
 			_primary_button.text = "إعادة المحاولة"
 			_secondary_button.visible = false
 		GameManager.State.COMPLETED:
+			_primary_button.disabled = false
 			_title.text = "أحسنت! اكتملت المرحلة"
 			_description.text = "المرحلة %d من %d" % [GameManager.current_level, GameManager.MAX_LEVELS]
 			if GameManager.current_level < GameManager.MAX_LEVELS:
 				_primary_button.text = "المرحلة التالية"
 			else:
-				_primary_button.text = "إنهاء النسخة التجريبية"
+				_primary_button.text = "اكتملت جميع المراحل"
+				_primary_button.disabled = true
 			_secondary_button.visible = false
 
 
