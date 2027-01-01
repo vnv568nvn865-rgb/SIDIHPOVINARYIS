@@ -105,7 +105,7 @@ mesh = SubResource("WallSideMesh")
 surface_material_override/0 = SubResource("FloorMaterial")
 
 [node name="CrouchBeam" type="StaticBody3D" parent="."]
-position = Vector3(0, 1.28, -3)
+position = Vector3(0, 1.4, -3)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CrouchBeam"]
 shape = SubResource("BeamShape")
@@ -115,7 +115,7 @@ mesh = SubResource("BeamMesh")
 surface_material_override/0 = SubResource("ObstacleMaterial")
 
 [node name="JumpStep" type="StaticBody3D" parent="."]
-position = Vector3(-3.5, 0.35, -6)
+position = Vector3(-3.5, 0.55, -6)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="JumpStep"]
 shape = SubResource("StepShape")
@@ -125,7 +125,7 @@ mesh = SubResource("StepMesh")
 surface_material_override/0 = SubResource("ObstacleMaterial")
 
 [node name="Player" type="CharacterBody3D" parent="."]
-position = Vector3(0, 0, 5)
+position = Vector3(0, 0.2, 5)
 script = ExtResource("2_player")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
@@ -153,38 +153,20 @@ mouse_filter = 1
 
 [node name="Joystick" type="Control" parent="TouchControls/UI"]
 layout_mode = 0
-anchor_top = 1.0
-anchor_bottom = 1.0
 offset_left = 24.0
-offset_top = -204.0
+offset_top = 24.0
 offset_right = 204.0
-offset_bottom = -24.0
+offset_bottom = 204.0
 script = ExtResource("4_joystick")
 
 [node name="JumpButton" type="Button" parent="TouchControls/UI"]
 layout_mode = 0
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -232.0
-offset_top = -116.0
-offset_right = -122.0
-offset_bottom = -34.0
 focus_mode = 0
 theme_override_font_sizes/font_size = 22
 text = "قفز"
 
 [node name="CrouchButton" type="Button" parent="TouchControls/UI"]
 layout_mode = 0
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -116.0
-offset_top = -116.0
-offset_right = -6.0
-offset_bottom = -34.0
 focus_mode = 0
 toggle_mode = true
 theme_override_font_sizes/font_size = 20
