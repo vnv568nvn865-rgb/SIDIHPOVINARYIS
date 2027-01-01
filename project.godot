@@ -6,7 +6,7 @@ config_version=5
 [application]
 
 config/name="SIDIHPOVINARYIS"
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/combat_test.tscn"
 
 [autoload]
 GameManager="*res://scripts/game_manager.gd"
