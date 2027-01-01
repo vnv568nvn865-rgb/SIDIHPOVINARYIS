@@ -32,5 +32,5 @@
 ## Current implementation boundary
 
 - The lifecycle unit now includes pause/resume, fall-death detection, retry, a goal trigger, level completion, next-level progression, and persistent unlock saving (capped at 15). The current prototype reloads the same test scene for each level; distinct stage scenes and level-specific layouts will be added with the stage system.
-- Landing damage, monster damage feedback, death animations, collectible/mission UI, and polished transition effects remain separate gameplay units.
+- Player health and a reusable damage interface are implemented: 100 default health, damage cooldown, healing, defeat handling, a health HUD, and a brief red damage flash. A reusable non-blocking Area3D damage source is available for monsters and hazards. Landing-impact damage values and monster-specific attack patterns remain configurable gameplay decisions and are not arbitrarily enabled in the test room.
 - Android export and CI workflows are maintained separately in the repository.
