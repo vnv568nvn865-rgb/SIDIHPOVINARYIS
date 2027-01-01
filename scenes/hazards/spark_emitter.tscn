@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/fire_hazard.gd" id="1"]
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(1.4, 1.4, 1.4)
+[sub_resource type="SphereMesh" id="Mesh"]
+radius = 0.22
+height = 0.44
+
+[node name="SparkEmitter" type="Area3D"]
+script = ExtResource("1")
+hazard_type = 1
+damage_per_hit = 20.0
+spark_interval = 1.5
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape")
+[node name="Visual" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh")
