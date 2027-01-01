@@ -22,6 +22,8 @@ func _ready() -> void:
 	monitoring = true
 	monitorable = true
 	visible = not start_hidden
+	monitoring = not start_hidden
+	monitorable = not start_hidden
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 	if enemy_type == EnemyType.CARNIVOROUS_PLANT:
@@ -37,6 +39,9 @@ func _physics_process(delta: float) -> void:
 	for body in get_overlapping_bodies():
 		if body is PlayerController:
 			var player := body as PlayerController
+			if _can_be_stomped() and player.velocity.y < -0.1 and player.global_position.y > global_position.y + 0.2:
+				kill()
+				continue
 			if lethal_plant:
 				if not player.is_shield_active():
 					player.force_defeat("carnivorous_plant")
@@ -74,6 +79,11 @@ func activate_at_saved_point(point_index: int) -> void:
 	_dead = false
 	visible = true
 	set_deferred("monitoring", true)
+	set_deferred("monitorable", true)
+
+
+func _can_be_stomped() -> bool:
+	return enemy_type == EnemyType.FLYING_WASP or enemy_type == EnemyType.PATROL_CRAB
 
 
 func kill() -> void:
