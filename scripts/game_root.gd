@@ -14,6 +14,7 @@ func _ready() -> void:
 	controls.movement_changed.connect(player.set_move_input)
 	controls.jump_pressed.connect(player.request_jump)
 	controls.crouch_toggled.connect(player.set_crouched)
+	controls.cherry_pressed.connect(player.fire_cherry)
 	lifecycle_ui.pause_requested.connect(_on_pause_requested)
 	lifecycle_ui.resume_requested.connect(_on_resume_requested)
 	lifecycle_ui.retry_requested.connect(_on_retry_requested)
