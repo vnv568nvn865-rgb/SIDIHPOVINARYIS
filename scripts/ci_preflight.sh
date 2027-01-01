@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Headless preflight: import resources, parse every GDScript, then boot the main scene.
+# Headless preflight: import all project resources and boot the configured main scene.
+# Avoid standalone --check-only --script calls: they run outside the normal project
+# startup context and can falsely report configured autoload singletons as missing.
 set -Eeuo pipefail
 
 GODOT_BIN="${GODOT_BIN:-godot}"
@@ -33,23 +35,10 @@ run_stage() {
   echo "::endgroup::"
 }
 
-run_stage "Import project resources" "$LOG_DIR/import.log" \
+run_stage "Import and scan project resources" "$LOG_DIR/import.log" \
   "$GODOT_BIN" --headless --editor --path "$ROOT_DIR" --quit
 
-mapfile -d '' scripts < <(find "$ROOT_DIR/scripts" -type f -name '*.gd' -print0 | sort -z)
-if [[ ${#scripts[@]} -eq 0 ]]; then
-  echo "::error::No GDScript files found under scripts/."
-  exit 1
-fi
-
-for script in "${scripts[@]}"; do
-  relative="${script#"$ROOT_DIR"/}"
-  safe_name="${relative//\//_}"
-  run_stage "Parse $relative" "$LOG_DIR/$safe_name.log" \
-    "$GODOT_BIN" --headless --path "$ROOT_DIR" --check-only --script "$relative"
-done
-
-run_stage "Boot configured main scene (headless)" "$LOG_DIR/main-scene.log" \
-  "$GODOT_BIN" --headless --path "$ROOT_DIR" --quit-after 30
+run_stage "Boot configured main scene and compile its dependencies (headless)" "$LOG_DIR/main-scene.log" \
+  "$GODOT_BIN" --headless --path "$ROOT_DIR" --quit-after 60
 
 echo "Godot headless preflight passed."
