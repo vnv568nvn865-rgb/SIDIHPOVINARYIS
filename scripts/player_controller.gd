@@ -56,15 +56,16 @@ func _ready() -> void:
 	camera.current = true
 	_jump_start_y = global_position.y
 
-func apply_damage(amount: float, source: String = "unknown") -> bool:
+func apply_damage(amount: float, source: String = "unknown", bypass_post_hit_protection: bool = false) -> bool:
 	if amount <= 0.0 or GameManager.state != GameManager.State.PLAYING or is_shield_active():
 		return false
 	var now := Time.get_ticks_msec() / 1000.0
-	if now - _last_damage_time < damage_invulnerability_time:
+	if not bypass_post_hit_protection and now - _last_damage_time < damage_invulnerability_time:
 		return false
-	_last_damage_time = now
-	_protection_remaining = damage_invulnerability_time
-	protection_changed.emit(true, _protection_remaining)
+	if not bypass_post_hit_protection:
+		_last_damage_time = now
+		_protection_remaining = damage_invulnerability_time
+		protection_changed.emit(true, _protection_remaining)
 	var actual_damage := minf(amount, current_health)
 	current_health = maxf(0.0, current_health - amount)
 	damage_received.emit(actual_damage, source)
