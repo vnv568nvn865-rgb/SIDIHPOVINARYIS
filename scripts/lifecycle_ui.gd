@@ -15,6 +15,8 @@ var _secondary_button: Button
 var _health_bar: ProgressBar
 var _health_label: Label
 var _damage_flash: ColorRect
+var _protection_frame: Panel
+var _protection_tween: Tween
 var _flash_tween: Tween
 
 
@@ -27,6 +29,8 @@ func _ready() -> void:
 	if player != null:
 		player.health_changed.connect(_on_health_changed)
 		player.damage_received.connect(_on_damage_received)
+		player.protection_changed.connect(_on_protection_changed)
+		player.shield_changed.connect(_on_shield_changed)
 		_on_health_changed(player.current_health, player.maximum_health)
 	_refresh()
 
@@ -36,6 +40,19 @@ func _build_ui() -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
+
+	_protection_frame = Panel.new()
+	_protection_frame.position = Vector2(16.0, 16.0)
+	_protection_frame.size = Vector2(198.0, 30.0)
+	_protection_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var frame_style := StyleBoxFlat.new()
+	frame_style.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+	frame_style.border_color = Color(0.12, 0.55, 1.0, 1.0)
+	frame_style.set_border_width_all(3)
+	frame_style.set_corner_radius_all(5)
+	_protection_frame.add_theme_stylebox_override("panel", frame_style)
+	_protection_frame.visible = false
+	root.add_child(_protection_frame)
 
 	_health_bar = ProgressBar.new()
 	_health_bar.show_percentage = false
@@ -114,6 +131,28 @@ func _on_health_changed(current: float, maximum: float) -> void:
 	_health_bar.max_value = maximum
 	_health_bar.value = current
 	_health_label.text = "الصحة %d / %d" % [roundi(current), roundi(maximum)]
+
+
+	
+func _on_protection_changed(active: bool, _remaining: float) -> void:
+	_set_protection_frame(active)
+
+
+func _on_shield_changed(active: bool, _remaining: float) -> void:
+	_set_protection_frame(active)
+
+
+func _set_protection_frame(active: bool) -> void:
+	if _protection_tween != null and _protection_tween.is_running():
+		_protection_tween.kill()
+	_protection_frame.visible = active
+	if not active:
+		return
+	_protection_frame.modulate.a = 1.0
+	_protection_tween = create_tween()
+	_protection_tween.set_loops()
+	_protection_tween.tween_property(_protection_frame, "modulate:a", 0.28, 0.42)
+	_protection_tween.tween_property(_protection_frame, "modulate:a", 1.0, 0.42)
 
 
 func _on_damage_received(_amount: float, _source: String) -> void:
