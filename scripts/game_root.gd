@@ -5,7 +5,7 @@ extends Node3D
 @onready var player: PlayerController = $Player
 @onready var controls: TouchControls = $TouchControls
 @onready var level_manager: LevelManager = $LevelManager
-@onready var lifecycle_ui: CanvasLayer = $LifecycleUI
+@onready var lifecycle_ui: LifecycleUI = $LifecycleUI
 
 var _death_reported := false
 
