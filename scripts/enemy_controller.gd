@@ -34,7 +34,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _dead or GameManager.state != GameManager.State.PLAYING:
+	if _dead or not monitoring or GameManager.state != GameManager.State.PLAYING:
 		return
 	for body in get_overlapping_bodies():
 		if body is PlayerController:
