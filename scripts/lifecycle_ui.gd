@@ -12,6 +12,10 @@ var _title: Label
 var _description: Label
 var _primary_button: Button
 var _secondary_button: Button
+var _health_bar: ProgressBar
+var _health_label: Label
+var _damage_flash: ColorRect
+var _flash_tween: Tween
 
 
 func _ready() -> void:
@@ -19,6 +23,11 @@ func _ready() -> void:
 	layer = 20
 	_build_ui()
 	GameManager.state_changed.connect(_on_state_changed)
+	var player := get_parent().get_node_or_null("Player") as PlayerController
+	if player != null:
+		player.health_changed.connect(_on_health_changed)
+		player.damage_received.connect(_on_damage_received)
+		_on_health_changed(player.current_health, player.maximum_health)
 	_refresh()
 
 
@@ -27,6 +36,28 @@ func _build_ui() -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
+
+	_health_bar = ProgressBar.new()
+	_health_bar.show_percentage = false
+	_health_bar.custom_minimum_size = Vector2(190, 22)
+	_health_bar.anchor_left = 0.0
+	_health_bar.anchor_top = 0.0
+	_health_bar.offset_left = 20.0
+	_health_bar.offset_top = 20.0
+	_health_bar.offset_right = 210.0
+	_health_bar.offset_bottom = 42.0
+	root.add_child(_health_bar)
+
+	_health_label = Label.new()
+	_health_label.position = Vector2(20.0, 45.0)
+	_health_label.text = "الصحة 100 / 100"
+	root.add_child(_health_label)
+
+	_damage_flash = ColorRect.new()
+	_damage_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_damage_flash.color = Color(0.85, 0.02, 0.02, 0.0)
+	_damage_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_damage_flash)
 
 	_pause_button = Button.new()
 	_pause_button.text = "Ⅱ"
@@ -77,6 +108,20 @@ func _build_ui() -> void:
 	_secondary_button.text = "إعادة المحاولة"
 	_secondary_button.pressed.connect(func() -> void: retry_requested.emit())
 	layout.add_child(_secondary_button)
+
+
+func _on_health_changed(current: float, maximum: float) -> void:
+	_health_bar.max_value = maximum
+	_health_bar.value = current
+	_health_label.text = "الصحة %d / %d" % [roundi(current), roundi(maximum)]
+
+
+func _on_damage_received(_amount: float, _source: String) -> void:
+	if _flash_tween != null and _flash_tween.is_running():
+		_flash_tween.kill()
+	_damage_flash.color.a = 0.28
+	_flash_tween = create_tween()
+	_flash_tween.tween_property(_damage_flash, "color:a", 0.0, 0.28)
 
 
 func _on_state_changed(_previous: int, _next: int) -> void:
