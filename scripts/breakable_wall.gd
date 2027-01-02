@@ -6,7 +6,8 @@ var _remaining_hits := 3
 
 func _ready() -> void:
 	_remaining_hits = hits_to_break
-	collision_layer = 2
+	# Layer 1 blocks the player; layer 2 remains visible to cherry raycasts.
+	collision_layer = 3
 	collision_mask = 0
 	add_to_group("breakable_walls")
 
