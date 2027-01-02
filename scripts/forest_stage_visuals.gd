@@ -83,8 +83,8 @@ func _build_static_forest_batches() -> void:
 	for rock_index in range(42):
 		var rock_side := -1.0 if rock_index % 2 == 0 else 1.0
 		var rock_name: String = rock_names[rock_index % rock_names.size()]
-		var rock_position := Vector3(rock_side * _rng.randf_range(4.15, 5.05), 0.0, _rng.randf_range(-302.0, 34.0))
-		_add_placement(placements, rock_name, rock_position, _rng.randf_range(0.38, 0.72), _rng.randf_range(-PI, PI))
+		var rock_position := Vector3(rock_side * _rng.randf_range(4.55, 5.1), 0.0, _rng.randf_range(-302.0, 34.0))
+		_add_placement(placements, rock_name, rock_position, _rng.randf_range(0.32, 0.5), _rng.randf_range(-PI, PI))
 
 	for mesh_name in placements.keys():
 		var transforms: Array = placements[mesh_name]
