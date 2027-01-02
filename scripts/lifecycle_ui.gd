@@ -23,11 +23,15 @@ var _protection_tween: Tween
 var _damage_protection_active := false
 var _shield_active := false
 var _flash_tween: Tween
+var _preparation_overlay: ColorRect
+var _preparation_title: Label
+var _preparation_detail: Label
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 20
 	_build_ui()
+	_build_preparation_overlay()
 	GameManager.state_changed.connect(_on_state_changed)
 	GameManager.time_updated.connect(_on_time_updated)
 	var player := get_parent().get_node_or_null("Player") as PlayerController
@@ -39,6 +43,47 @@ func _ready() -> void:
 		_on_health_changed(player.current_health, player.maximum_health)
 	_on_time_updated(GameManager.remaining_time)
 	_refresh()
+
+func _build_preparation_overlay() -> void:
+	_preparation_overlay = ColorRect.new()
+	_preparation_overlay.name = "StagePreparationOverlay"
+	_preparation_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_preparation_overlay.color = Color(0.018, 0.035, 0.025, 0.97)
+	_preparation_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	_preparation_overlay.visible = false
+	add_child(_preparation_overlay)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_preparation_overlay.add_child(center)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(520, 190)
+	center.add_child(panel)
+	var layout := VBoxContainer.new()
+	layout.alignment = BoxContainer.ALIGNMENT_CENTER
+	layout.add_theme_constant_override("separation", 16)
+	panel.add_child(layout)
+	_preparation_title = Label.new()
+	_preparation_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_preparation_title.add_theme_font_size_override("font_size", 30)
+	layout.add_child(_preparation_title)
+	_preparation_detail = Label.new()
+	_preparation_detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_preparation_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_preparation_detail.add_theme_font_size_override("font_size", 20)
+	layout.add_child(_preparation_detail)
+
+func show_preparation(title: String, detail: String) -> void:
+	_preparation_title.text = title
+	_preparation_detail.text = detail
+	_preparation_overlay.visible = true
+
+func finish_preparation() -> void:
+	_preparation_overlay.visible = false
+
+func show_preparation_error(detail: String) -> void:
+	_preparation_title.text = "تعذر تجهيز المرحلة"
+	_preparation_detail.text = detail
+	_preparation_overlay.visible = true
 
 func _build_ui() -> void:
 	var root := Control.new()
