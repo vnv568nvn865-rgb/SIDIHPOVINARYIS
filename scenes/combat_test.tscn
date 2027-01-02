@@ -1,4 +1,4 @@
-[gd_scene load_steps=50 format=3]
+[gd_scene load_steps=51 format=3]
 
 [ext_resource type="Script" path="res://scripts/game_root.gd" id="root"]
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="player"]
@@ -23,6 +23,7 @@
 [ext_resource type="Script" path="res://scripts/breakable_wall.gd" id="breakable_wall"]
 [ext_resource type="Script" path="res://scripts/jump_pad.gd" id="jump_pad"]
 [ext_resource type="PackedScene" path="res://scenes/forest_stage_environment.tscn" id="forest_environment"]
+[ext_resource type="Script" path="res://scripts/forest_stage_visuals.gd" id="forest_style"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/moving_bridge.tscn" id="bridge_scene"]
 
 [sub_resource type="CapsuleShape3D" id="PlayerCapsule"]
@@ -95,6 +96,9 @@ roughness = 0.38
 script = ExtResource("root")
 
 [node name="ForestStageEnvironment" parent="." instance=ExtResource("forest_environment")]
+
+[node name="ForestStageVisuals" type="Node3D" parent="."]
+script = ExtResource("forest_style")
 
 [node name="LevelManager" type="Node" parent="."]
 script = ExtResource("level_manager")
