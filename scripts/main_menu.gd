@@ -3,10 +3,43 @@ extends Control
 var _status: Label
 var _shop: VBoxContainer
 var _menu: VBoxContainer
+var _loading_panel: PanelContainer
+var _loading_label: Label
+var _loading_detail: Label
+var _loading_bar: ProgressBar
+var _stage_loading := false
+const STAGE_SCENE_PATH := "res://scenes/combat_test.tscn"
 
 func _ready() -> void:
 	_build()
 	_refresh()
+	# Begin loading the packed stage and its referenced resources while the menu is visible.
+	_preload_stage()
+
+func _process(_delta: float) -> void:
+	if not _stage_loading:
+		return
+	var progress: Array = []
+	var status := ResourceLoader.load_threaded_get_status(STAGE_SCENE_PATH, progress)
+	var amount := 0.0
+	if not progress.is_empty():
+		amount = clampf(float(progress[0]), 0.0, 1.0)
+	_loading_bar.value = amount * 100.0
+	_loading_detail.text = "جارٍ تجهيز موارد المرحلة... %d%%" % roundi(amount * 100.0)
+	if status == ResourceLoader.THREAD_LOAD_LOADED:
+		_enter_loaded_stage()
+	elif status == ResourceLoader.THREAD_LOAD_FAILED or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+		_stage_loading = false
+		_loading_label.text = "تعذر تحميل المرحلة"
+		_loading_detail.text = "تحقق من ملفات المرحلة ثم حاول مجدداً."
+		_loading_bar.value = 0.0
+
+func _preload_stage() -> void:
+	var status := ResourceLoader.load_threaded_get_status(STAGE_SCENE_PATH)
+	if status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+		var error := ResourceLoader.load_threaded_request(STAGE_SCENE_PATH, "PackedScene", true)
+		if error != OK:
+			push_warning("Could not start threaded stage preload: %s" % error)
 
 func _build() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -90,7 +123,31 @@ func _refresh() -> void:
 
 func _start_game() -> void:
 	GameManager.current_level = 1
-	get_tree().change_scene_to_file("res://scenes/combat_test.tscn")
+	_menu.visible = false
+	_shop.visible = false
+	_loading_panel.visible = true
+	_loading_label.text = "نجهّز الغابة لك"
+	_loading_detail.text = "تحميل المرحلة ومواردها المحفوظة..."
+	_loading_bar.value = 0.0
+	_stage_loading = true
+	_preload_stage()
+	if ResourceLoader.load_threaded_get_status(STAGE_SCENE_PATH) == ResourceLoader.THREAD_LOAD_LOADED:
+		_enter_loaded_stage()
+
+func _enter_loaded_stage() -> void:
+	if not _stage_loading:
+		return
+	_stage_loading = false
+	_loading_bar.value = 100.0
+	_loading_detail.text = "اكتمل تجهيز المرحلة"
+	var packed_stage := ResourceLoader.load_threaded_get(STAGE_SCENE_PATH) as PackedScene
+	if packed_stage == null:
+		_loading_label.text = "تعذر فتح المرحلة"
+		return
+	var error := get_tree().change_scene_to_packed(packed_stage)
+	if error != OK:
+		_loading_label.text = "تعذر فتح المرحلة"
+		_loading_detail.text = "رمز الخطأ: %s" % error
 
 func _select_level() -> void:
 	_status.text = "المتاح حالياً: المرحلة التجريبية الأولى. المراحل الأخرى ستضاف لاحقاً."
