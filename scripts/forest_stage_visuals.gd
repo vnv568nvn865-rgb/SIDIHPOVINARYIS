@@ -37,6 +37,10 @@ func _mat(color: Color, roughness_value: float) -> StandardMaterial3D:
 
 
 func _hide_placeholder_dressing() -> void:
+	for wall_name in ["WestWall/Mesh", "EastWall/Mesh"]:
+		var wall_mesh := get_parent().get_node_or_null(wall_name) as MeshInstance3D
+		if wall_mesh != null:
+			wall_mesh.visible = false
 	var environment := get_parent().get_node_or_null("ForestStageEnvironment")
 	if environment == null:
 		return
@@ -174,6 +178,7 @@ func _build_canopy_ceiling() -> void:
 	ceiling.position = Vector3(0.0, 9.2, -130.0)
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.11, 0.22, 0.16)
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.roughness = 0.94
 	material.emission_enabled = true
 	material.emission = Color(0.025, 0.065, 0.045)
