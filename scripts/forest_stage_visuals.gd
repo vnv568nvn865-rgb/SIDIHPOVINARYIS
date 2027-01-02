@@ -20,19 +20,47 @@ var leaves: Array[Mesh] = []
 var grasses: Array[Mesh] = []
 
 func _ready() -> void:
+	# Keep the first gameplay frame responsive: prepare the environment in
+	# small steps instead of doing all imports and mesh generation at once.
+	set_process(false)
+	call_deferred("_prepare_forest")
+
+func _prepare_forest() -> void:
 	rng.seed = 731942
 	_hide_placeholder_art()
-	_load_models()
+	await get_tree().process_frame
+	_load_models_incrementally()
+	await get_tree().process_frame
 	if trees.is_empty() or grasses.is_empty():
 		push_error("Forest assets did not load; refusing to build placeholder forest.")
 		return
 	_build_tree_layers()
+	await get_tree().process_frame
 	_build_canopy()
+	await get_tree().process_frame
 	_build_grass()
+	await get_tree().process_frame
 	_build_roots()
+	await get_tree().process_frame
 	_build_rocks()
-	_build_ground()
+	await get_tree().process_frame
+	await _build_ground_incrementally()
+	await get_tree().process_frame
 	_set_lighting()
+	print("[FOREST_READY] Environment preparation completed.")
+
+func _load_models_incrementally() -> void:
+	for path in TREE_PATHS:
+		var mesh := _load_mesh(path)
+		if mesh != null:
+			trees.append(mesh)
+			leaves.append(_leaf_only(mesh))
+		await get_tree().process_frame
+	for path in GRASS_PATHS:
+		var mesh := _load_mesh(path)
+		if mesh != null:
+			grasses.append(mesh)
+		await get_tree().process_frame
 
 func _hide_placeholder_art() -> void:
 	var parent := get_parent()
@@ -228,16 +256,16 @@ func _build_rocks() -> void:
 	rocks.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 	add_child(rocks)
 
-func _build_ground() -> void:
+func _build_ground_chunk(z_start: float, z_end: float, chunk_index: int) -> void:
 	var xs := 44
-	var zs := 710
+	var zs := 71
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var indices := PackedInt32Array()
 	for zi in range(zs + 1):
 		var t := float(zi) / float(zs)
-		var z := 47.0 - t * 354.0
+		var z := lerpf(z_start, z_end, t)
 		for xi in range(xs + 1):
 			var s := float(xi) / float(xs)
 			var x := -9.5 + s * 19.0
@@ -245,7 +273,7 @@ func _build_ground() -> void:
 			var h := (sin(z * 0.19 + x * 1.7) * 0.11 + sin(z * 0.071 - x * 2.1) * 0.16) * edge
 			vertices.append(Vector3(x, 0.205 + h, z))
 			normals.append(Vector3.UP)
-			uvs.append(Vector2(s * 7.0, t * 100.0))
+			uvs.append(Vector2(s * 7.0, (47.0 - z) / 354.0 * 100.0))
 	for zi in range(zs):
 		for xi in range(xs):
 			var a := zi * (xs + 1) + xi
@@ -262,7 +290,7 @@ func _build_ground() -> void:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var ground := MeshInstance3D.new()
-	ground.name = "ContinuousNaturalForestFloor"
+	ground.name = "ContinuousNaturalForestFloor_%02d" % chunk_index
 	ground.mesh = mesh
 	var ground_material := ShaderMaterial.new()
 	ground_material.shader = load("res://assets/forest/forest_ground.gdshader") as Shader
@@ -270,6 +298,14 @@ func _build_ground() -> void:
 	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ground.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 	add_child(ground)
+
+func _build_ground_incrementally() -> void:
+	const CHUNKS := 10
+	for chunk in range(CHUNKS):
+		var z_start := 47.0 - float(chunk) * 35.4
+		var z_end := z_start - 35.4
+		_build_ground_chunk(z_start, z_end, chunk)
+		await get_tree().process_frame
 
 func _set_lighting() -> void:
 	var world := get_parent().get_node_or_null("ForestStageEnvironment/WorldEnvironment") as WorldEnvironment
