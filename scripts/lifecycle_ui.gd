@@ -12,6 +12,8 @@ var _title: Label
 var _description: Label
 var _primary_button: Button
 var _secondary_button: Button
+var _time15_button: Button
+var _time60_button: Button
 var _health_bar: ProgressBar
 var _time_label: Label
 var _health_label: Label
@@ -149,6 +151,16 @@ func _build_ui() -> void:
 	_secondary_button.text = "إعادة المحاولة"
 	_secondary_button.pressed.connect(func() -> void: retry_requested.emit())
 	layout.add_child(_secondary_button)
+	_time15_button = Button.new()
+	_time15_button.text = "زيادة 15 ثانية - زمردة واحدة"
+	_time15_button.custom_minimum_size.y = 44
+	_time15_button.pressed.connect(func() -> void: GameManager.buy_time_extension(15))
+	layout.add_child(_time15_button)
+	_time60_button = Button.new()
+	_time60_button.text = "زيادة 60 ثانية - 3 زمردات"
+	_time60_button.custom_minimum_size.y = 44
+	_time60_button.pressed.connect(func() -> void: GameManager.buy_time_extension(60))
+	layout.add_child(_time60_button)
 
 func _on_time_updated(remaining_seconds: float) -> void:
 	_time_label.text = "الوقت  " + GameManager.format_time(remaining_seconds)
@@ -195,6 +207,8 @@ func _refresh() -> void:
 	var state: int = GameManager.state
 	_pause_button.visible = state == GameManager.State.PLAYING
 	_panel.visible = state != GameManager.State.PLAYING
+	_time15_button.visible = state == GameManager.State.DYING and GameManager.death_reason == "time_up"
+	_time60_button.visible = state == GameManager.State.DYING and GameManager.death_reason == "time_up"
 	match state:
 		GameManager.State.PLAYING:
 			_primary_button.disabled = false

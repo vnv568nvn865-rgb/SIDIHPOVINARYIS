@@ -82,8 +82,11 @@ func is_shield_active() -> bool:
 # along the camera's forward direction; the projectile itself finds the
 # first enemy intersecting that path, regardless of whether it is moving.
 func fire_cherry() -> bool:
-	if GameManager.state != GameManager.State.PLAYING:
+	if GameManager.state != GameManager.State.PLAYING or GameManager.cherries <= 0:
 		return false
+	GameManager.cherries -= 1
+	GameManager._save_progress()
+	GameManager.wallet_changed.emit()
 	var projectile := CherryProjectile.new()
 	get_tree().current_scene.add_child(projectile)
 	var forward := -camera.global_basis.z.normalized()

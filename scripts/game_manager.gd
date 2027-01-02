@@ -5,23 +5,37 @@ signal level_started(level_number: int)
 signal level_completed(level_number: int)
 signal unlocked_level_changed(highest_unlocked_level: int)
 signal time_updated(remaining_seconds: float)
+signal wallet_changed
 
 enum State { PLAYING, PAUSED, DYING, COMPLETED }
 
 const SAVE_PATH := "user://player_progress.cfg"
 const SAVE_SECTION := "progress"
-const SAVE_KEY := "highest_unlocked_level"
 const MAX_LEVELS := 15
 const LEVEL_TIME_LIMIT := 250.0
+const GOLD_PER_EMERALD := 25
+const RUN_GOLD_LIMIT := 50
+const CHERRY_PRICE := 30
+const SHIELD_PRICE := 30
+const FLOWER_PRICE := 50
 
 var state: State = State.PLAYING
-var current_level: int = 1
-var highest_unlocked_level: int = 1
+var current_level := 1
+var highest_unlocked_level := 1
 var death_reason := "fall"
 var remaining_time := LEVEL_TIME_LIMIT
 var elapsed_time := 0.0
 var last_completion_time := 0.0
 var best_completion_time := 0.0
+var gold := 0
+var emeralds := 5
+var flowers := 2
+var shields := 2
+var cherries := 5
+var emerald_progress := 0
+var run_gold_collected := 0
+var checkpoint_active := false
+var checkpoint_position := Vector3.ZERO
 var _last_displayed_second := -1
 
 func _ready() -> void:
@@ -44,10 +58,13 @@ func _process(delta: float) -> void:
 func start_level(level_number: int = 0) -> void:
 	if level_number > 0:
 		current_level = clampi(level_number, 1, MAX_LEVELS)
+	if not checkpoint_active:
+		checkpoint_position = Vector3.ZERO
 	death_reason = "fall"
 	remaining_time = LEVEL_TIME_LIMIT
 	elapsed_time = 0.0
 	last_completion_time = 0.0
+	run_gold_collected = 0
 	_last_displayed_second = -1
 	best_completion_time = _load_best_time(current_level)
 	time_updated.emit(remaining_time)
@@ -56,40 +73,42 @@ func start_level(level_number: int = 0) -> void:
 	level_started.emit(current_level)
 
 func pause_game() -> bool:
-	if state != State.PLAYING:
-		return false
+	if state != State.PLAYING: return false
 	_set_state(State.PAUSED)
 	get_tree().paused = true
 	return true
 
 func resume_game() -> bool:
-	if state != State.PAUSED:
-		return false
+	if state != State.PAUSED: return false
 	get_tree().paused = false
 	_set_state(State.PLAYING)
 	return true
 
 func mark_player_died(reason: String = "fall") -> bool:
-	if state != State.PLAYING:
-		return false
+	if state != State.PLAYING: return false
 	death_reason = reason
+	if cherries < 5:
+		cherries = 5
+	_save_progress()
+	wallet_changed.emit()
 	_set_state(State.DYING)
 	return true
 
 func retry_level() -> bool:
-	if state != State.DYING and state != State.PAUSED:
-		return false
+	if state != State.DYING and state != State.PAUSED: return false
 	get_tree().paused = false
 	_set_state(State.PLAYING)
 	return get_tree().reload_current_scene() == OK
 
 func complete_level() -> bool:
-	if state != State.PLAYING:
-		return false
+	if state != State.PLAYING: return false
 	last_completion_time = elapsed_time
 	if best_completion_time <= 0.0 or last_completion_time < best_completion_time:
 		best_completion_time = last_completion_time
 		_save_best_time(current_level, best_completion_time)
+	checkpoint_active = false
+	checkpoint_position = Vector3.ZERO
+	_save_progress()
 	_set_state(State.COMPLETED)
 	if current_level < MAX_LEVELS and highest_unlocked_level <= current_level:
 		highest_unlocked_level = current_level + 1
@@ -99,22 +118,108 @@ func complete_level() -> bool:
 	return true
 
 func advance_to_next_level() -> bool:
-	if state != State.COMPLETED or current_level >= MAX_LEVELS:
-		return false
+	if state != State.COMPLETED or current_level >= MAX_LEVELS: return false
 	current_level += 1
 	_set_state(State.PLAYING)
 	get_tree().paused = false
 	return get_tree().reload_current_scene() == OK
 
+func collect_gold(amount: int) -> int:
+	if amount <= 0 or run_gold_collected >= RUN_GOLD_LIMIT: return 0
+	var accepted := mini(amount, RUN_GOLD_LIMIT - run_gold_collected)
+	run_gold_collected += accepted
+	gold += accepted
+	emerald_progress += accepted
+	while emerald_progress >= GOLD_PER_EMERALD:
+		emerald_progress -= GOLD_PER_EMERALD
+		emeralds += 1
+	_save_progress()
+	wallet_changed.emit()
+	return accepted
+
+func collect_emerald(amount: int = 1) -> void:
+	if amount <= 0: return
+	emeralds += amount
+	_save_progress()
+	wallet_changed.emit()
+
+func collect_cherries(amount: int) -> void:
+	if amount <= 0: return
+	cherries += amount
+	_save_progress()
+	wallet_changed.emit()
+
+func collect_shield() -> void:
+	shields += 1
+	_save_progress()
+	wallet_changed.emit()
+
+func activate_flower_checkpoint(position: Vector3) -> bool:
+	if flowers <= 0: return false
+	flowers -= 1
+	checkpoint_active = true
+	checkpoint_position = position
+	_save_progress()
+	wallet_changed.emit()
+	return true
+
+func buy_resource(resource: String, quantity: int = 1) -> bool:
+	var cost := 0
+	match resource:
+		"cherry":
+			quantity = maxi(5, quantity)
+			cost = int(quantity / 5) * CHERRY_PRICE
+		"shield":
+			cost = quantity * SHIELD_PRICE
+		"flower":
+			cost = quantity * FLOWER_PRICE
+		_: return false
+	if quantity <= 0 or gold < cost: return false
+	gold -= cost
+	match resource:
+		"cherry": cherries += quantity
+		"shield": shields += quantity
+		"flower": flowers += quantity
+	_save_progress()
+	wallet_changed.emit()
+	return true
+
+func buy_adventurer_bundle() -> bool:
+	if emeralds < 15: return false
+	emeralds -= 15
+	shields += 3
+	flowers += 3
+	cherries += 25
+	_save_progress()
+	wallet_changed.emit()
+	return true
+
+func exchange_gold_for_emerald() -> bool:
+	if gold < GOLD_PER_EMERALD: return false
+	gold -= GOLD_PER_EMERALD
+	emeralds += 1
+	_save_progress()
+	wallet_changed.emit()
+	return true
+
+func buy_time_extension(seconds: int) -> bool:
+	var cost := 1 if seconds == 15 else (3 if seconds == 60 else -1)
+	if state != State.DYING or death_reason != "time_up" or cost < 0 or emeralds < cost:
+		return false
+	emeralds -= cost
+	remaining_time = float(seconds)
+	_set_state(State.PLAYING)
+	_save_progress()
+	wallet_changed.emit()
+	time_updated.emit(remaining_time)
+	return true
+
 func format_time(seconds: float) -> String:
 	var total_seconds := maxi(0, ceili(seconds))
-	var minutes := int(total_seconds / 60)
-	var remainder := total_seconds % 60
-	return "%02d:%02d" % [minutes, remainder]
+	return "%02d:%02d" % [int(total_seconds / 60), total_seconds % 60]
 
 func _set_state(next_state: State) -> void:
-	if state == next_state:
-		return
+	if state == next_state: return
 	var previous_state := state
 	state = next_state
 	state_changed.emit(previous_state, state)
@@ -122,21 +227,32 @@ func _set_state(next_state: State) -> void:
 func _load_progress() -> void:
 	var config := ConfigFile.new()
 	if config.load(SAVE_PATH) != OK:
+		_save_progress()
 		return
-	highest_unlocked_level = clampi(int(config.get_value(SAVE_SECTION, SAVE_KEY, 1)), 1, MAX_LEVELS)
+	highest_unlocked_level = clampi(int(config.get_value(SAVE_SECTION, "highest_unlocked_level", 1)), 1, MAX_LEVELS)
+	gold = maxi(0, int(config.get_value(SAVE_SECTION, "gold", 0)))
+	emeralds = maxi(0, int(config.get_value(SAVE_SECTION, "emeralds", 5)))
+	flowers = maxi(0, int(config.get_value(SAVE_SECTION, "flowers", 2)))
+	shields = maxi(0, int(config.get_value(SAVE_SECTION, "shields", 2)))
+	cherries = maxi(0, int(config.get_value(SAVE_SECTION, "cherries", 5)))
+	emerald_progress = clampi(int(config.get_value(SAVE_SECTION, "emerald_progress", 0)), 0, GOLD_PER_EMERALD - 1)
 
 func _save_progress() -> void:
 	var config := ConfigFile.new()
 	config.load(SAVE_PATH)
-	config.set_value(SAVE_SECTION, SAVE_KEY, highest_unlocked_level)
+	config.set_value(SAVE_SECTION, "highest_unlocked_level", highest_unlocked_level)
+	config.set_value(SAVE_SECTION, "gold", gold)
+	config.set_value(SAVE_SECTION, "emeralds", emeralds)
+	config.set_value(SAVE_SECTION, "flowers", flowers)
+	config.set_value(SAVE_SECTION, "shields", shields)
+	config.set_value(SAVE_SECTION, "cherries", cherries)
+	config.set_value(SAVE_SECTION, "emerald_progress", emerald_progress)
 	var error := config.save(SAVE_PATH)
-	if error != OK:
-		push_warning("Could not save player progress. Error code: %s" % error)
+	if error != OK: push_warning("Could not save player progress. Error code: %s" % error)
 
 func _load_best_time(level_number: int) -> float:
 	var config := ConfigFile.new()
-	if config.load(SAVE_PATH) != OK:
-		return 0.0
+	if config.load(SAVE_PATH) != OK: return 0.0
 	return float(config.get_value(SAVE_SECTION, "best_time_level_%d" % level_number, 0.0))
 
 func _save_best_time(level_number: int, seconds: float) -> void:
@@ -144,5 +260,4 @@ func _save_best_time(level_number: int, seconds: float) -> void:
 	config.load(SAVE_PATH)
 	config.set_value(SAVE_SECTION, "best_time_level_%d" % level_number, seconds)
 	var error := config.save(SAVE_PATH)
-	if error != OK:
-		push_warning("Could not save level time record. Error code: %s" % error)
+	if error != OK: push_warning("Could not save level time record. Error code: %s" % error)

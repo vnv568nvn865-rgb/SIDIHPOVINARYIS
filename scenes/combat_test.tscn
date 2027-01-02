@@ -1,4 +1,4 @@
-[gd_scene load_steps=36 format=3]
+[gd_scene load_steps=39 format=3]
 
 [ext_resource type="Script" path="res://scripts/game_root.gd" id="root"]
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="player"]
@@ -17,6 +17,9 @@
 [ext_resource type="PackedScene" path="res://scenes/pickups/shield_pickup.tscn" id="shield_scene"]
 [ext_resource type="Script" path="res://scripts/enemy_spawn_trigger.gd" id="spawn_script"]
 [ext_resource type="Script" path="res://scripts/abyss_zone.gd" id="abyss_script"]
+[ext_resource type="Script" path="res://scripts/economy_hud.gd" id="economy_hud"]
+[ext_resource type="Script" path="res://scripts/economy_pickup.gd" id="economy_pickup"]
+[ext_resource type="Script" path="res://scripts/flower_checkpoint.gd" id="flower_checkpoint"]
 
 [sub_resource type="CapsuleShape3D" id="PlayerCapsule"]
 radius = 0.35
@@ -226,3 +229,37 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("overlay")
+
+[node name="EconomyHUD" type="CanvasLayer" parent="."]
+script = ExtResource("economy_hud")
+
+[node name="GoldCoin01" type="Area3D" parent="."]
+position = Vector3(-1.8, 0.8, 36)
+script = ExtResource("economy_pickup")
+reward = 0
+[node name="GoldCoin02" type="Area3D" parent="."]
+position = Vector3(1.8, 0.8, 30)
+script = ExtResource("economy_pickup")
+reward = 0
+[node name="GoldCoin03" type="Area3D" parent="."]
+position = Vector3(-1.6, 0.8, 15)
+script = ExtResource("economy_pickup")
+reward = 0
+[node name="GoldTile01" type="Area3D" parent="."]
+position = Vector3(2.6, 0.25, 9)
+script = ExtResource("economy_pickup")
+reward = 1
+[node name="CherryTile01" type="Area3D" parent="."]
+position = Vector3(-2.7, 0.25, -12)
+script = ExtResource("economy_pickup")
+reward = 2
+[node name="EmeraldTile01" type="Area3D" parent="."]
+position = Vector3(0, 0.25, -73)
+script = ExtResource("economy_pickup")
+reward = 3
+[node name="FlowerCheckpoint01" type="Area3D" parent="."]
+position = Vector3(0, 0.8, -18)
+script = ExtResource("flower_checkpoint")
+[node name="FlowerCheckpoint02" type="Area3D" parent="."]
+position = Vector3(0, 0.8, -56)
+script = ExtResource("flower_checkpoint")
