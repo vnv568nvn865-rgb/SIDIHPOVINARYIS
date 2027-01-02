@@ -13,6 +13,7 @@ var _description: Label
 var _primary_button: Button
 var _secondary_button: Button
 var _health_bar: ProgressBar
+var _time_label: Label
 var _health_label: Label
 var _damage_flash: ColorRect
 var _protection_frame: Panel
@@ -26,6 +27,7 @@ func _ready() -> void:
 	layer = 20
 	_build_ui()
 	GameManager.state_changed.connect(_on_state_changed)
+	GameManager.time_updated.connect(_on_time_updated)
 	var player := get_parent().get_node_or_null("Player") as PlayerController
 	if player != null:
 		player.health_changed.connect(_on_health_changed)
@@ -33,6 +35,7 @@ func _ready() -> void:
 		player.protection_changed.connect(_on_protection_changed)
 		player.shield_changed.connect(_on_shield_changed)
 		_on_health_changed(player.current_health, player.maximum_health)
+	_on_time_updated(GameManager.remaining_time)
 	_refresh()
 
 func _build_ui() -> void:
@@ -57,6 +60,20 @@ func _build_ui() -> void:
 	_protection_frame.add_theme_stylebox_override("panel", frame_style)
 	_protection_frame.visible = false
 	root.add_child(_protection_frame)
+
+	_time_label = Label.new()
+	_time_label.anchor_left = 0.5
+	_time_label.anchor_right = 0.5
+	_time_label.offset_left = -100.0
+	_time_label.offset_top = 12.0
+	_time_label.offset_right = 100.0
+	_time_label.offset_bottom = 48.0
+	_time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_time_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_time_label.add_theme_font_size_override("font_size", 26)
+	_time_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.55, 1.0))
+	_time_label.text = "الوقت 04:10"
+	root.add_child(_time_label)
 
 	_health_bar = ProgressBar.new()
 	_health_bar.show_percentage = false
@@ -133,6 +150,10 @@ func _build_ui() -> void:
 	_secondary_button.pressed.connect(func() -> void: retry_requested.emit())
 	layout.add_child(_secondary_button)
 
+func _on_time_updated(remaining_seconds: float) -> void:
+	_time_label.text = "الوقت  " + GameManager.format_time(remaining_seconds)
+	_time_label.add_theme_color_override("font_color", Color(1.0, 0.35, 0.25, 1.0) if remaining_seconds <= 30.0 else Color(1.0, 0.92, 0.55, 1.0))
+
 func _on_health_changed(current: float, maximum: float) -> void:
 	_health_bar.max_value = maximum
 	_health_bar.value = current
@@ -193,7 +214,7 @@ func _refresh() -> void:
 		GameManager.State.COMPLETED:
 			_primary_button.disabled = false
 			_title.text = "أحسنت! اكتملت المرحلة"
-			_description.text = "المرحلة %d من %d" % [GameManager.current_level, GameManager.MAX_LEVELS]
+			_description.text = "زمن الإكمال: %s\nأفضل زمن: %s" % [GameManager.format_time(GameManager.last_completion_time), GameManager.format_time(GameManager.best_completion_time)]
 			if GameManager.current_level < GameManager.MAX_LEVELS:
 				_primary_button.text = "المرحلة التالية"
 			else:
@@ -211,6 +232,8 @@ func _death_description(reason: String) -> String:
 			return "سقطت في الهاوية."
 		"fall":
 			return "سقطت خارج حدود الطريق."
+		"time_up":
+			return "انتهى الوقت المحدد للمرحلة."
 		"health_depleted":
 			return "نفدت صحتك بسبب الأضرار التي تلقيتها."
 		_:
