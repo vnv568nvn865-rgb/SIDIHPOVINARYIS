@@ -41,4 +41,7 @@ run_stage "Import and scan project resources" "$LOG_DIR/import.log" \
 run_stage "Boot configured main scene and compile its dependencies (headless)" "$LOG_DIR/main-scene.log" \
   "$GODOT_BIN" --headless --path "$ROOT_DIR" --quit-after 60
 
+run_stage "Boot gameplay scene and compile its dependencies (headless)" "$LOG_DIR/combat.log" \
+  "$GODOT_BIN" --headless --path "$ROOT_DIR" res://scenes/combat_test.tscn --quit-after 60
+
 echo "Godot headless preflight passed."
