@@ -121,7 +121,7 @@ func _build_tree_layers() -> void:
 			var side := -1.0 if side_index == 0 else 1.0
 			for depth in range(3):
 				var variant := (row * 3 + side_index * 2 + depth) % trees.size()
-				var x := [4.65, 6.45, 8.55][depth]
+				var x: float = [4.65, 6.45, 8.55][depth]
 				var pos := Vector3(side * x, 0.205, z0 + rng.randf_range(-2.8, 2.8) + float(depth) * 2.2)
 				_place(groups[variant], trees[variant], pos, rng.randf_range(0.88, 1.24), rng.randf_range(-PI, PI))
 	for i in range(groups.size()):
