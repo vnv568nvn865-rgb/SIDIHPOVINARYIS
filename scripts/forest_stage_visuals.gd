@@ -61,7 +61,7 @@ func _build_static_forest_batches() -> void:
 		for side_index in range(2):
 			var side := -1.0 if side_index == 0 else 1.0
 			var tree_name: String = tree_names[(row * 2 + side_index * 3) % tree_names.size()]
-			var tree_position := Vector3(side * _rng.randf_range(3.35, 3.82), 0.2, 34.0 - float(row) * 11.8 + _rng.randf_range(-2.0, 2.0))
+			var tree_position := Vector3(side * _rng.randf_range(3.35, 3.82), 0.2, 34.0 - float(row) * 10.7 + _rng.randf_range(-1.2, 1.2))
 			_add_placement(placements, tree_name, tree_position, _rng.randf_range(0.88, 1.12), _rng.randf_range(-0.3, 0.3))
 
 	var bush_names := ["Bush_1_E_Color1", "Bush_3_B_Color1"]
