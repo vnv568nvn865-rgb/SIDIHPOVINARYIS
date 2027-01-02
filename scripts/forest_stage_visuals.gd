@@ -2,24 +2,12 @@ extends Node3D
 
 signal preparation_finished(success: bool, details: String)
 
-const TREE_PATHS := [
-	"res://assets/forest/quaternius/CommonTree_1.gltf",
-	"res://assets/forest/quaternius/CommonTree_2.gltf",
-	"res://assets/forest/quaternius/CommonTree_3.gltf",
-	"res://assets/forest/quaternius/CommonTree_4.gltf",
-	"res://assets/forest/quaternius/CommonTree_5.gltf"
-]
-const GRASS_PATHS := [
-	"res://assets/forest/quaternius/Grass_Common_Tall.gltf",
-	"res://assets/forest/quaternius/Grass_Common_Short.gltf",
-	"res://assets/forest/quaternius/Grass_Wispy_Short.gltf",
-	"res://assets/forest/quaternius/Grass_Wispy_Tall.gltf"
-]
+const TREE_IMPOSTOR_PATH := "res://assets/forest/impostor_tree.svg"
+const GRASS_IMPOSTOR_PATH := "res://assets/forest/impostor_grass.svg"
 
 var rng := RandomNumberGenerator.new()
-var trees: Array[Mesh] = []
-var leaves: Array[Mesh] = []
-var grasses: Array[Mesh] = []
+var tree_impostor: Texture2D
+var grass_impostor: Texture2D
 const CHUNK_COUNT := 10
 const CHUNK_START_Z := 47.0
 const CHUNK_LENGTH := 35.4
@@ -35,13 +23,13 @@ func _ready() -> void:
 func _prepare_forest() -> void:
 	rng.seed = 731942
 	var prep_started := Time.get_ticks_msec()
-	print("[FOREST_PREP] begin; planned_tree_canopy_grass_triangles=1587536")
+	print("[FOREST_PREP] begin; forest_detail_mode=prebaked_impostors; estimated_tree_grass_triangles_under_2000")
 	await get_tree().process_frame
 	await _load_models_incrementally()
 	_log_prep_phase("asset_load", prep_started)
 	await get_tree().process_frame
-	if trees.is_empty() or grasses.is_empty():
-		var reason := "Forest assets did not load (trees=%d, grass=%d)." % [trees.size(), grasses.size()]
+	if tree_impostor == null or grass_impostor == null:
+		var reason := "Forest impostor textures did not load."
 		push_error(reason)
 		preparation_finished.emit(false, reason)
 		return
@@ -112,17 +100,9 @@ func _update_near_tree_shadows() -> void:
 		batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if near_player else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _load_models_incrementally() -> void:
-	for path in TREE_PATHS:
-		var mesh := _load_mesh(path)
-		if mesh != null:
-			trees.append(mesh)
-			leaves.append(_leaf_only(mesh))
-		await get_tree().process_frame
-	for path in GRASS_PATHS:
-		var mesh := _load_mesh(path)
-		if mesh != null:
-			grasses.append(mesh)
-		await get_tree().process_frame
+	tree_impostor = load(TREE_IMPOSTOR_PATH) as Texture2D
+	grass_impostor = load(GRASS_IMPOSTOR_PATH) as Texture2D
+	await get_tree().process_frame
 
 func _hide_placeholder_art() -> void:
 	var parent := get_parent()
@@ -203,66 +183,60 @@ func _batch(label: String, mesh: Mesh, transforms: Array, shadows: bool = true, 
 	add_child(node)
 	return node
 
+func _make_impostor_material(texture: Texture2D) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_texture = texture
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	material.alpha_scissor_threshold = 0.18
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return material
+
 func _build_tree_layers() -> void:
+	# Each complete tree is a pre-rendered image on one camera-facing quad:
+	# two triangles instead of thousands of branch/leaf triangles.
+	var quad := QuadMesh.new()
+	quad.size = Vector2(5.4, 8.8)
+	var material := _make_impostor_material(tree_impostor)
 	var groups: Array = []
-	for chunk in range(CHUNK_COUNT):
-		var chunk_groups: Array = []
-		for _variant in range(trees.size()):
-			chunk_groups.append([])
-		groups.append(chunk_groups)
+	for _chunk in range(CHUNK_COUNT):
+		groups.append([])
 	for row in range(43):
 		var z0 := 37.0 - float(row) * 8.1
 		for side_index in range(2):
 			var side := -1.0 if side_index == 0 else 1.0
 			for depth in range(3):
-				var variant := (row * 3 + side_index * 2 + depth) % trees.size()
 				var x: float = [4.65, 6.45, 8.55][depth]
-				var pos := Vector3(side * x, 0.205, z0 + rng.randf_range(-2.8, 2.8) + float(depth) * 2.2)
-				var chunk := _chunk_for_z(pos.z)
-				_place(groups[chunk][variant], trees[variant], pos, rng.randf_range(0.88, 1.24), rng.randf_range(-PI, PI))
+				var pos := Vector3(side * x, 4.55, z0 + rng.randf_range(-2.8, 2.8) + float(depth) * 2.2)
+				var scale_value := rng.randf_range(0.82, 1.18)
+				var yaw := rng.randf_range(-0.12, 0.12)
+				var basis := Basis(Vector3.UP, yaw).scaled(Vector3(scale_value, scale_value, scale_value))
+				groups[_chunk_for_z(pos.z)].append(Transform3D(basis, pos))
 	for chunk in range(CHUNK_COUNT):
-		for variant in range(trees.size()):
-			var batch := _batch("ForestTrees_C%02d_V%02d" % [chunk, variant], trees[variant], groups[chunk][variant], false)
-			if batch != null:
-				batch.set_meta("forest_chunk", chunk)
-				_tree_shadow_batches.append(batch)
+		_batch("ForestTreeImpostors_C%02d" % chunk, quad, groups[chunk], false, material)
 
 func _build_canopy() -> void:
-	var groups: Array = []
-	for chunk in range(CHUNK_COUNT):
-		var chunk_groups: Array = []
-		for _variant in range(leaves.size()):
-			chunk_groups.append([])
-		groups.append(chunk_groups)
-	for row in range(40):
-		var z := 39.0 - float(row) * 8.75 + rng.randf_range(-1.8, 1.8)
-		for side_index in range(2):
-			var side := -1.0 if side_index == 0 else 1.0
-			var variant := (row + side_index * 2) % leaves.size()
-			var pos := Vector3(side * rng.randf_range(1.45, 2.25), 6.5, z)
-			var chunk := _chunk_for_z(pos.z)
-			_place(groups[chunk][variant], leaves[variant], pos, rng.randf_range(0.82, 1.02), rng.randf_range(-PI, PI), 6.5)
-	for chunk in range(CHUNK_COUNT):
-		for variant in range(leaves.size()):
-			_batch("NaturalCanopy_C%02d_V%02d" % [chunk, variant], leaves[variant], groups[chunk][variant], false)
+	# Canopy is already part of each tree impostor texture; no duplicate meshes.
 
 func _build_grass() -> void:
+	# Sparse, small grass cards replace hundreds of full 3D grass meshes.
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.72, 0.95)
+	var material := _make_impostor_material(grass_impostor)
 	var groups: Array = []
-	for chunk in range(CHUNK_COUNT):
-		var chunk_groups: Array = []
-		for _variant in range(grasses.size()):
-			chunk_groups.append([])
-		groups.append(chunk_groups)
-	for i in range(760):
+	for _chunk in range(CHUNK_COUNT):
+		groups.append([])
+	for i in range(220):
 		var side := -1.0 if i % 2 == 0 else 1.0
-		var variant := i % grasses.size()
-		var x := rng.randf_range(2.15, 8.8)
-		var pos := Vector3(side * x, 0.205, rng.randf_range(-306.0, 42.0))
-		var chunk := _chunk_for_z(pos.z)
-		_place(groups[chunk][variant], grasses[variant], pos, rng.randf_range(0.72, 1.38), rng.randf_range(-PI, PI))
+		var x := rng.randf_range(2.25, 8.4)
+		var pos := Vector3(side * x, 0.48, rng.randf_range(-306.0, 42.0))
+		var scale_value := rng.randf_range(0.65, 1.05)
+		var basis := Basis(Vector3.UP, rng.randf_range(-PI, PI)).scaled(Vector3(scale_value, scale_value, scale_value))
+		groups[_chunk_for_z(pos.z)].append(Transform3D(basis, pos))
 	for chunk in range(CHUNK_COUNT):
-		for variant in range(grasses.size()):
-			_batch("ForestGrass_C%02d_V%02d" % [chunk, variant], grasses[variant], groups[chunk][variant], false)
+		_batch("ForestGrassCards_C%02d" % chunk, quad, groups[chunk], false, material)
 
 func _build_roots() -> void:
 	var mesh := CylinderMesh.new()
