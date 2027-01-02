@@ -20,6 +20,8 @@ const SHIELD_PRICE := 30
 const FLOWER_PRICE := 50
 
 var state: State = State.PLAYING
+# Persistent reference keeps the prepared stage resource graph alive across retries.
+var cached_stage: PackedScene
 var current_level := 1
 var highest_unlocked_level := 1
 var death_reason := "fall"
@@ -98,6 +100,8 @@ func retry_level() -> bool:
 	if state != State.DYING and state != State.PAUSED: return false
 	get_tree().paused = false
 	_set_state(State.PLAYING)
+	if cached_stage != null:
+		return get_tree().change_scene_to_packed(cached_stage) == OK
 	return get_tree().reload_current_scene() == OK
 
 func complete_level() -> bool:
@@ -122,6 +126,8 @@ func advance_to_next_level() -> bool:
 	current_level += 1
 	_set_state(State.PLAYING)
 	get_tree().paused = false
+	if cached_stage != null:
+		return get_tree().change_scene_to_packed(cached_stage) == OK
 	return get_tree().reload_current_scene() == OK
 
 func collect_gold(amount: int) -> int:
