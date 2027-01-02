@@ -70,7 +70,7 @@ func _process(delta: float) -> void:
 		if _state_time <= 0.0:
 			clear_state_effect()
 	if enable_demo_ambience and player != null:
-		set_texture_effect("Wet" if player.in_water else "Rough", 0.32)
+		set_texture_effect("Wet" if player.in_water else "Rough", 0.82)
 
 func apply_light_effect(effect_name: String, strength: float = 1.0, duration: float = 2.0) -> void:
 	var key := effect_name.to_lower()
@@ -288,12 +288,12 @@ void fragment() {
 	float broad = hash(floor(p * 2.0));
 	float detail = smoothstep(0.18, 0.92, grain * 0.7 + broad * 0.3);
 	vec3 tint = vec3(0.20, 0.27, 0.16);
-	float alpha = 0.10 * surface_strength;
-	if (surface_mode == 1) { tint = vec3(0.12, 0.22, 0.25); alpha = 0.17 * surface_strength; }
-	else if (surface_mode == 2) { tint = vec3(0.32, 0.16, 0.08); alpha = 0.15 * surface_strength; }
-	else if (surface_mode == 3) { tint = vec3(0.25, 0.24, 0.19); alpha = 0.16 * surface_strength; }
-	else if (surface_mode == 4) { tint = vec3(0.40, 0.55, 0.58); alpha = 0.12 * surface_strength; }
-	else if (surface_mode == 5) { tint = vec3(0.36, 0.32, 0.23); alpha = 0.15 * surface_strength; }
+	float alpha = 0.18 * surface_strength;
+	if (surface_mode == 1) { tint = vec3(0.12, 0.22, 0.25); alpha = 0.24 * surface_strength; }
+	else if (surface_mode == 2) { tint = vec3(0.32, 0.16, 0.08); alpha = 0.20 * surface_strength; }
+	else if (surface_mode == 3) { tint = vec3(0.25, 0.24, 0.19); alpha = 0.22 * surface_strength; }
+	else if (surface_mode == 4) { tint = vec3(0.40, 0.55, 0.58); alpha = 0.18 * surface_strength; }
+	else if (surface_mode == 5) { tint = vec3(0.36, 0.32, 0.23); alpha = 0.20 * surface_strength; }
 	ALBEDO = tint * mix(0.72, 1.25, detail);
 	ROUGHNESS = surface_mode == 1 || surface_mode == 4 ? 0.16 : 0.92;
 	ALPHA = clamp(alpha * (0.65 + detail * 0.5), 0.0, 0.38);
@@ -315,25 +315,28 @@ func _create_weather_particles() -> void:
 	_weather_particles = GPUParticles3D.new()
 	_weather_particles.name = "WeatherParticles"
 	_weather_particles.position = Vector3(0.0, 5.5, -130.0)
-	_weather_particles.amount = 140
-	_weather_particles.lifetime = 5.0
+	_weather_particles.amount = 220
+	_weather_particles.lifetime = 7.0
 	_weather_particles.visibility_aabb = AABB(Vector3(-5, -7, -180), Vector3(10, 14, 355))
 	var process_material := ParticleProcessMaterial.new()
-	process_material.direction = Vector3(0.0, -1.0, 0.0)
-	process_material.spread = 35.0
-	process_material.initial_velocity_min = 1.0
-	process_material.initial_velocity_max = 2.5
-	process_material.gravity = Vector3(0, -1.8, 0)
-	process_material.scale_min = 0.035
-	process_material.scale_max = 0.075
+	process_material.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	process_material.emission_box_extents = Vector3(4.0, 2.5, 170.0)
+	process_material.direction = Vector3(0.08, -1.0, -0.04)
+	process_material.spread = 42.0
+	process_material.initial_velocity_min = 0.12
+	process_material.initial_velocity_max = 0.48
+	process_material.gravity = Vector3(0, -0.12, 0)
+	process_material.scale_min = 0.055
+	process_material.scale_max = 0.11
+	process_material.color = Color(0.88, 0.94, 0.68, 0.68)
 	_weather_particles.process_material = process_material
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.045, 0.045)
+	quad.size = Vector2(0.065, 0.065)
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.80, 0.88, 1.0, 0.72)
+	material.albedo_color = Color(0.88, 0.94, 0.68, 0.68)
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	quad.material = material
 	_weather_particles.draw_pass_1 = quad
-	_weather_particles.emitting = false
+	_weather_particles.emitting = true
 	add_child(_weather_particles)
