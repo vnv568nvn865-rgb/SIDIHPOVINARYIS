@@ -47,11 +47,11 @@ func _build_ui() -> void:
 	add_child(root)
 
 	_protection_frame = Panel.new()
-	_protection_frame.anchor_left = 1.0
-	_protection_frame.anchor_right = 1.0
-	_protection_frame.offset_left = -290.0
+	_protection_frame.anchor_left = 0.0
+	_protection_frame.anchor_right = 0.0
+	_protection_frame.offset_left = 14.0
 	_protection_frame.offset_top = 66.0
-	_protection_frame.offset_right = -18.0
+	_protection_frame.offset_right = 286.0
 	_protection_frame.offset_bottom = 112.0
 	_protection_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var frame_style := StyleBoxFlat.new()
@@ -80,11 +80,11 @@ func _build_ui() -> void:
 	_health_bar = ProgressBar.new()
 	_health_bar.show_percentage = false
 	_health_bar.custom_minimum_size = Vector2(260, 34)
-	_health_bar.anchor_left = 1.0
-	_health_bar.anchor_right = 1.0
-	_health_bar.offset_left = -286.0
+	_health_bar.anchor_left = 0.0
+	_health_bar.anchor_right = 0.0
+	_health_bar.offset_left = 18.0
 	_health_bar.offset_top = 72.0
-	_health_bar.offset_right = -22.0
+	_health_bar.offset_right = 282.0
 	_health_bar.offset_bottom = 106.0
 	root.add_child(_health_bar)
 

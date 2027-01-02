@@ -26,19 +26,19 @@ func _build() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
 
-	# Two horizontal rows, kept to the left of the health display.
+	# Compact resource panel on the upper-right; health stays separate on the upper-left.
 	var panel := VBoxContainer.new()
-	panel.anchor_left = 0.0
-	panel.anchor_right = 0.68
-	panel.offset_left = 18.0
-	panel.offset_right = -8.0
+	panel.anchor_left = 1.0
+	panel.anchor_right = 1.0
+	panel.offset_left = -365.0
+	panel.offset_right = -12.0
 	panel.offset_top = 70.0
 	panel.offset_bottom = 148.0
 	panel.add_theme_constant_override("separation", 7)
 	_root.add_child(panel)
 
 	_wallet = Label.new()
-	_wallet.add_theme_font_size_override("font_size", 20)
+	_wallet.add_theme_font_size_override("font_size", 22)
 	_wallet.add_theme_color_override("font_color", Color(1.0, 0.9, 0.42))
 	panel.add_child(_wallet)
 
@@ -70,14 +70,14 @@ func _add_resource(parent: HBoxContainer, resource: String, caption: String, act
 	var label := Label.new()
 	label.name = resource
 	label.text = caption + ": 0"
-	label.custom_minimum_size.x = width
-	label.add_theme_font_size_override("font_size", 18)
+	label.custom_minimum_size.x = 65.0 if resource != "shield" else 62.0
+	label.add_theme_font_size_override("font_size", 20)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	group.add_child(label)
 	var button := Button.new()
 	button.text = action_text
-	button.custom_minimum_size = Vector2(66 if resource == "shield" else 38, 40)
-	button.add_theme_font_size_override("font_size", 17)
+	button.custom_minimum_size = Vector2(56 if resource == "shield" else 34, 38)
+	button.add_theme_font_size_override("font_size", 16)
 	button.pressed.connect(_quick_action.bind(resource))
 	group.add_child(button)
 
