@@ -5,9 +5,9 @@
 [sub_resource type="BoxShape3D" id="Shape"]
 size = Vector3(4, 2, 8)
 [sub_resource type="BoxMesh" id="WaterMesh"]
-size = Vector3(4, 2, 8)
+size = Vector3(4, 0.06, 8)
 [sub_resource type="StandardMaterial3D" id="WaterMaterial"]
-albedo_color = Color(0.04, 0.32, 0.78, 0.38)
+albedo_color = Color(0.04, 0.32, 0.78, 0.48)
 transparency = 1
 roughness = 0.18
 
@@ -18,5 +18,6 @@ script = ExtResource("1")
 shape = SubResource("Shape")
 
 [node name="WaterSurface" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.65, 0)
 mesh = SubResource("WaterMesh")
 surface_material_override/0 = SubResource("WaterMaterial")
