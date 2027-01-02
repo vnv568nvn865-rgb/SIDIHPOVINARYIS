@@ -61,19 +61,19 @@ func _build_static_forest_batches() -> void:
 		for side_index in range(2):
 			var side := -1.0 if side_index == 0 else 1.0
 			var tree_name: String = tree_names[(row * 2 + side_index * 3) % tree_names.size()]
-			var tree_position := Vector3(side * _rng.randf_range(4.9, 5.65), 0.38, 34.0 - float(row) * 11.8 + _rng.randf_range(-2.0, 2.0))
+			var tree_position := Vector3(side * _rng.randf_range(3.35, 3.82), 0.2, 34.0 - float(row) * 11.8 + _rng.randf_range(-2.0, 2.0))
 			_add_placement(placements, tree_name, tree_position, _rng.randf_range(0.88, 1.12), _rng.randf_range(-0.3, 0.3))
 
 	var bush_names := ["Bush_1_E_Color1", "Bush_3_B_Color1"]
 	for bush_index in range(44):
 		var bush_side := -1.0 if bush_index % 2 == 0 else 1.0
 		var bush_name: String = bush_names[bush_index % bush_names.size()]
-		var bush_position := Vector3(bush_side * _rng.randf_range(3.95, 4.55), 0.0, _rng.randf_range(-302.0, 34.0))
+		var bush_position := Vector3(bush_side * _rng.randf_range(3.25, 3.82), 0.2, _rng.randf_range(-302.0, 34.0))
 		_add_placement(placements, bush_name, bush_position, _rng.randf_range(0.78, 1.18), _rng.randf_range(-PI, PI))
 
 	for grass_index in range(110):
 		var grass_side := -1.0 if grass_index % 2 == 0 else 1.0
-		var grass_position := Vector3(grass_side * _rng.randf_range(2.9, 3.85), 0.0, _rng.randf_range(-302.0, 36.0))
+		var grass_position := Vector3(grass_side * _rng.randf_range(2.75, 3.65), 0.2, _rng.randf_range(-302.0, 36.0))
 		_add_placement(placements, "Grass_2_D_Color1", grass_position, _rng.randf_range(0.72, 1.18), _rng.randf_range(-PI, PI))
 
 	var rock_names := [
@@ -83,7 +83,7 @@ func _build_static_forest_batches() -> void:
 	for rock_index in range(42):
 		var rock_side := -1.0 if rock_index % 2 == 0 else 1.0
 		var rock_name: String = rock_names[rock_index % rock_names.size()]
-		var rock_position := Vector3(rock_side * _rng.randf_range(4.55, 5.1), 0.0, _rng.randf_range(-302.0, 34.0))
+		var rock_position := Vector3(rock_side * _rng.randf_range(3.45, 3.88), 0.2, _rng.randf_range(-302.0, 34.0))
 		_add_placement(placements, rock_name, rock_position, _rng.randf_range(0.32, 0.5), _rng.randf_range(-PI, PI))
 
 	for mesh_name in placements.keys():
@@ -97,7 +97,11 @@ func _add_placement(placements: Dictionary, mesh_name: String, position: Vector3
 	if not placements.has(mesh_name):
 		return
 	var basis := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * scale_value)
-	var transform := Transform3D(basis, position)
+	var source_mesh := _source_meshes[mesh_name] as Mesh
+	var bounds := source_mesh.get_aabb()
+	var grounded_position := position
+	grounded_position.y = 0.2 - bounds.position.y * scale_value
+	var transform := Transform3D(basis, grounded_position)
 	(placements[mesh_name] as Array).append(transform)
 
 
@@ -113,7 +117,7 @@ func _create_multimesh_batch(batch_name: String, source_mesh: Mesh, transforms: 
 	var batch := MultiMeshInstance3D.new()
 	batch.name = "StaticBatch_" + batch_name
 	batch.multimesh = multimesh
-	batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	batch.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 	add_child(batch)
 
@@ -168,3 +172,5 @@ func _configure_static_lighting() -> void:
 		world_light.light_energy = 1.15
 		world_light.shadow_enabled = true
 		world_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		world_light.directional_shadow_max_distance = 48.0
+		world_light.directional_shadow_fade_start = 0.82
