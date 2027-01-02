@@ -110,6 +110,36 @@ func _build() -> void:
 	footer.add_theme_font_size_override("font_size", 18)
 	layout.add_child(footer)
 
+	_loading_panel = PanelContainer.new()
+	_loading_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_loading_panel.offset_left = 24.0
+	_loading_panel.offset_top = 24.0
+	_loading_panel.offset_right = -24.0
+	_loading_panel.offset_bottom = -24.0
+	_loading_panel.visible = false
+	_loading_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_loading_panel)
+	var loading_layout := VBoxContainer.new()
+	loading_layout.alignment = BoxContainer.ALIGNMENT_CENTER
+	loading_layout.add_theme_constant_override("separation", 18)
+	_loading_panel.add_child(loading_layout)
+	_loading_label = Label.new()
+	_loading_label.text = "نجهّز الغابة لك"
+	_loading_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_loading_label.add_theme_font_size_override("font_size", 32)
+	loading_layout.add_child(_loading_label)
+	_loading_detail = Label.new()
+	_loading_detail.text = "تحميل المرحلة ومواردها المحفوظة..."
+	_loading_detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_loading_detail.add_theme_font_size_override("font_size", 21)
+	loading_layout.add_child(_loading_detail)
+	_loading_bar = ProgressBar.new()
+	_loading_bar.custom_minimum_size = Vector2(0, 28)
+	_loading_bar.min_value = 0.0
+	_loading_bar.max_value = 100.0
+	_loading_bar.value = 0.0
+	loading_layout.add_child(_loading_bar)
+
 func _add_button(parent: VBoxContainer, caption: String, action: Callable) -> void:
 	var button := Button.new()
 	button.text = caption
