@@ -202,6 +202,20 @@ func _has_room_to_stand() -> bool:
 	collision_shape.position = old_position
 	return not blocked
 
+
+# Shared effects API: controlled impulses do not replace the player's movement system.
+func apply_effect_motion(direction: Vector3, horizontal_force: float, vertical_force: float = 0.0) -> void:
+	if GameManager.state != GameManager.State.PLAYING:
+		return
+	var impulse := direction
+	impulse.y = 0.0
+	if impulse.length_squared() > 0.001:
+		impulse = impulse.normalized() * maxf(0.0, horizontal_force)
+		velocity.x += impulse.x
+		velocity.z += impulse.z
+	if not in_water:
+		velocity.y = maxf(velocity.y, vertical_force)
+
 func _physics_process(delta: float) -> void:
 	if GameManager.state != GameManager.State.PLAYING:
 		move_input = Vector2.ZERO
