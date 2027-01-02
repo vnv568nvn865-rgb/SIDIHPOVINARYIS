@@ -1,4 +1,4 @@
-[gd_scene load_steps=39 format=3]
+[gd_scene load_steps=42 format=3]
 
 [ext_resource type="Script" path="res://scripts/game_root.gd" id="root"]
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="player"]
@@ -20,6 +20,8 @@
 [ext_resource type="Script" path="res://scripts/economy_hud.gd" id="economy_hud"]
 [ext_resource type="Script" path="res://scripts/economy_pickup.gd" id="economy_pickup"]
 [ext_resource type="Script" path="res://scripts/flower_checkpoint.gd" id="flower_checkpoint"]
+[ext_resource type="Script" path="res://scripts/breakable_wall.gd" id="breakable_wall"]
+[ext_resource type="Script" path="res://scripts/jump_pad.gd" id="jump_pad"]
 
 [sub_resource type="CapsuleShape3D" id="PlayerCapsule"]
 radius = 0.35
@@ -67,6 +69,18 @@ roughness = 0.85
 [sub_resource type="StandardMaterial3D" id="ObstacleMaterial"]
 albedo_color = Color(0.12, 0.55, 0.9, 1)
 roughness = 0.48
+[sub_resource type="BoxShape3D" id="BreakWallShape"]
+size = Vector3(3.0, 2.2, 0.5)
+[sub_resource type="BoxMesh" id="BreakWallMesh"]
+size = Vector3(3.0, 2.2, 0.5)
+[sub_resource type="BoxShape3D" id="JumpPadShape"]
+size = Vector3(1.0, 0.18, 1.0)
+[sub_resource type="BoxMesh" id="JumpPadMesh"]
+size = Vector3(1.0, 0.18, 1.0)
+[sub_resource type="StandardMaterial3D" id="JumpPadMaterial"]
+albedo_color = Color(0.15, 0.85, 0.38, 1)
+emission_enabled = true
+emission = Color(0.05, 0.35, 0.12, 1)
 [sub_resource type="StandardMaterial3D" id="GoalMaterial"]
 albedo_color = Color(0.005, 0.005, 0.008, 1)
 roughness = 0.38
@@ -152,6 +166,40 @@ shape = SubResource("StepShape")
 [node name="Mesh" type="MeshInstance3D" parent="JumpStep"]
 mesh = SubResource("StepMesh")
 surface_material_override/0 = SubResource("ObstacleMaterial")
+
+[node name="CherryBreakableWall" type="StaticBody3D" parent="."]
+position = Vector3(0, 1.1, 4.5)
+script = ExtResource("breakable_wall")
+hits_to_break = 3
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CherryBreakableWall"]
+shape = SubResource("BreakWallShape")
+[node name="Mesh" type="MeshInstance3D" parent="CherryBreakableWall"]
+mesh = SubResource("BreakWallMesh")
+surface_material_override/0 = SubResource("ObstacleMaterial")
+
+[node name="UpJumpPad" type="Area3D" parent="."]
+position = Vector3(-2.2, 0.12, 17.0)
+script = ExtResource("jump_pad")
+mode = 0
+jump_height = 2.8
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpJumpPad"]
+shape = SubResource("JumpPadShape")
+[node name="Mesh" type="MeshInstance3D" parent="UpJumpPad"]
+mesh = SubResource("JumpPadMesh")
+surface_material_override/0 = SubResource("JumpPadMaterial")
+
+[node name="HazardCrossJumpPad" type="Area3D" parent="."]
+position = Vector3(0, 0.12, -21.5)
+script = ExtResource("jump_pad")
+mode = 1
+jump_height = 2.8
+crossing_distance = 7.0
+launch_direction = Vector3(0, 0, -1)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HazardCrossJumpPad"]
+shape = SubResource("JumpPadShape")
+[node name="Mesh" type="MeshInstance3D" parent="HazardCrossJumpPad"]
+mesh = SubResource("JumpPadMesh")
+surface_material_override/0 = SubResource("JumpPadMaterial")
 
 [node name="Crab" parent="." instance=ExtResource("crab_scene")]
 position = Vector3(0, 0.45, -35)

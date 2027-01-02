@@ -7,9 +7,13 @@ class_name CherryProjectile
 
 var _direction := Vector3.FORWARD
 var _age := 0.0
+var _player_rid: RID
 
 func _ready() -> void:
 	add_to_group("cherry_projectiles")
+	var players := get_tree().get_nodes_in_group("player")
+	if not players.is_empty() and players[0] is CollisionObject3D:
+		_player_rid = (players[0] as CollisionObject3D).get_rid()
 
 func set_direction(value: Vector3) -> void:
 	_direction = value.normalized()
@@ -26,6 +30,11 @@ func _physics_process(delta: float) -> void:
 	var intercepted := _first_enemy_on_segment(previous_position, next_position)
 	if intercepted != null:
 		_hit_enemy(intercepted)
+		return
+	var wall_hit := _first_breakable_wall_on_segment(previous_position, next_position)
+	if wall_hit != null:
+		wall_hit.receive_cherry()
+		queue_free()
 		return
 	global_position = next_position
 
@@ -51,3 +60,13 @@ func _hit_enemy(enemy: EnemyController) -> void:
 	if enemy != null and is_instance_valid(enemy):
 		enemy.kill()
 	queue_free()
+
+func _first_breakable_wall_on_segment(start: Vector3, finish: Vector3) -> BreakableWall:
+	var query := PhysicsRayQueryParameters3D.create(start, finish)
+	query.collision_mask = 2
+	query.exclude = [_player_rid]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return null
+	var collider: Object = hit.get("collider")
+	return collider as BreakableWall

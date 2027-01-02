@@ -153,6 +153,19 @@ func request_jump() -> void:
 		velocity.y = sqrt(2.0 * effective_gravity * remaining_height)
 		_last_jump_time = -10.0
 
+func launch_from_pad(direction: Vector3, height: float, distance: float) -> void:
+	if in_water or GameManager.state != GameManager.State.PLAYING:
+		return
+	var effective_gravity := _gravity * gravity_scale
+	var flight_time := 2.0 * sqrt(2.0 * effective_gravity * height) / effective_gravity
+	velocity.y = sqrt(2.0 * effective_gravity * height)
+	if direction.length_squared() > 0.001:
+		var horizontal := direction.normalized()
+		velocity.x = horizontal.x * distance / flight_time
+		velocity.z = horizontal.z * distance / flight_time
+	_last_jump_time = -10.0
+	_jump_start_y = global_position.y
+
 func set_in_water(enabled: bool) -> void:
 	in_water = enabled
 	if enabled:
