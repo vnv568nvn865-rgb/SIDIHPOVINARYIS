@@ -16,14 +16,26 @@
 [ext_resource type="PackedScene" path="res://scenes/hazards/water_zone.tscn" id="water_scene"]
 [ext_resource type="PackedScene" path="res://scenes/pickups/shield_pickup.tscn" id="shield_scene"]
 [ext_resource type="Script" path="res://scripts/enemy_spawn_trigger.gd" id="spawn_script"]
+[ext_resource type="Script" path="res://scripts/abyss_zone.gd" id="abyss_script"]
 
 [sub_resource type="CapsuleShape3D" id="PlayerCapsule"]
 radius = 0.35
 height = 1.8
-[sub_resource type="BoxShape3D" id="FloorShape"]
-size = Vector3(8, 0.4, 112)
-[sub_resource type="BoxMesh" id="FloorMesh"]
-size = Vector3(8, 0.4, 112)
+[sub_resource type="BoxShape3D" id="FloorFrontShape"]
+size = Vector3(8, 0.4, 50.5)
+[sub_resource type="BoxMesh" id="FloorFrontMesh"]
+size = Vector3(8, 0.4, 50.5)
+[sub_resource type="BoxShape3D" id="FloorBackShape"]
+size = Vector3(8, 0.4, 57.5)
+[sub_resource type="BoxMesh" id="FloorBackMesh"]
+size = Vector3(8, 0.4, 57.5)
+[sub_resource type="BoxShape3D" id="AbyssTriggerShape"]
+size = Vector3(8, 7, 4)
+[sub_resource type="BoxMesh" id="AbyssBottomMesh"]
+size = Vector3(7.8, 0.1, 3.8)
+[sub_resource type="StandardMaterial3D" id="AbyssMaterial"]
+albedo_color = Color(0.005, 0.008, 0.015, 1)
+roughness = 1.0
 [sub_resource type="BoxShape3D" id="WallShape"]
 size = Vector3(0.4, 4, 112)
 [sub_resource type="BoxMesh" id="WallMesh"]
@@ -80,13 +92,31 @@ fov = 82.0
 keep_aspect = 0
 near = 0.05
 
-[node name="Floor" type="StaticBody3D" parent="."]
-position = Vector3(0, 0, -10)
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
-shape = SubResource("FloorShape")
-[node name="Mesh" type="MeshInstance3D" parent="Floor"]
-mesh = SubResource("FloorMesh")
+[node name="FloorFront" type="StaticBody3D" parent="."]
+position = Vector3(0, 0, 20.75)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FloorFront"]
+shape = SubResource("FloorFrontShape")
+[node name="Mesh" type="MeshInstance3D" parent="FloorFront"]
+mesh = SubResource("FloorFrontMesh")
 surface_material_override/0 = SubResource("FloorMaterial")
+
+[node name="FloorBack" type="StaticBody3D" parent="."]
+position = Vector3(0, 0, -37.25)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FloorBack"]
+shape = SubResource("FloorBackShape")
+[node name="Mesh" type="MeshInstance3D" parent="FloorBack"]
+mesh = SubResource("FloorBackMesh")
+surface_material_override/0 = SubResource("FloorMaterial")
+
+[node name="AbyssZone" type="Area3D" parent="."]
+position = Vector3(0, -3.0, -6.5)
+script = ExtResource("abyss_script")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AbyssZone"]
+shape = SubResource("AbyssTriggerShape")
+[node name="AbyssBottom" type="MeshInstance3D" parent="."]
+position = Vector3(0, -8.5, -6.5)
+mesh = SubResource("AbyssBottomMesh")
+surface_material_override/0 = SubResource("AbyssMaterial")
 
 [node name="WestWall" type="StaticBody3D" parent="."]
 position = Vector3(-4.2, 2, -10)
