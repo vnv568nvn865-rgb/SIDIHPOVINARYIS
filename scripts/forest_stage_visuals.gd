@@ -72,7 +72,7 @@ func _style_existing_course() -> void:
 		if wall_mesh != null:
 			wall_mesh.material_override = wall_material
 
-	var light := get_node_or_null("WorldLight") as DirectionalLight3D
+	var light := get_parent().get_node_or_null("WorldLight") as DirectionalLight3D
 	if light != null:
 		light.light_color = Color(1.0, 0.91, 0.73)
 		light.light_energy = 1.35
@@ -106,7 +106,7 @@ func _add_tree_belts() -> void:
 	for i in range(72):
 		var z := lerpf(COURSE_START_Z, COURSE_END_Z, float(i) / 71.0) + rng.randf_range(-2.0, 2.0)
 		var side := TREE_SIDES[i % 2]
-		var x := side * rng.randf_range(6.2, 10.5)
+		var x := side * rng.randf_range(2.9, 3.55)
 		var height_scale := rng.randf_range(0.82, 1.24)
 		var tree_pos := Vector3(x, 2.7 * height_scale, z)
 		trunks.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(1.0, height_scale, 1.0)), tree_pos))
@@ -130,7 +130,7 @@ func _add_understory() -> void:
 	for i in range(150):
 		var z := rng.randf_range(COURSE_END_Z, COURSE_START_Z)
 		var side := TREE_SIDES[i % 2]
-		var x := side * rng.randf_range(4.8, 7.0)
+		var x := side * rng.randf_range(3.0, 3.72)
 		var scale := Vector3(rng.randf_range(0.7, 1.5), rng.randf_range(0.65, 1.15), rng.randf_range(0.7, 1.4))
 		bushes.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(scale), Vector3(x, 0.35, z)))
 	add_child(bushes)
@@ -151,7 +151,7 @@ func _add_canopy_clouds() -> void:
 		var z := rng.randf_range(COURSE_END_Z, COURSE_START_Z)
 		var x := rng.randf_range(-11.0, 11.0)
 		var scale := Vector3(rng.randf_range(1.5, 3.0), rng.randf_range(0.28, 0.62), rng.randf_range(1.2, 2.4))
-		clouds.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(scale), Vector3(x, 9.5, z)))
+		clouds.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(scale), Vector3(x, 8.2, z)))
 	add_child(clouds)
 
 
@@ -167,7 +167,7 @@ func _add_ground_details() -> void:
 	var stones := _make_multimesh(stone_mesh, stone_material, 90)
 	for i in range(90):
 		var side := TREE_SIDES[i % 2]
-		var x := side * rng.randf_range(4.45, 5.4)
+		var x := side * rng.randf_range(3.35, 3.82)
 		var z := rng.randf_range(COURSE_END_Z, COURSE_START_Z)
 		var scale := Vector3(rng.randf_range(0.5, 1.6), rng.randf_range(0.35, 0.8), rng.randf_range(0.5, 1.4))
 		stones.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(scale), Vector3(x, 0.12, z)))
