@@ -43,6 +43,7 @@ func _ready() -> void:
 func _build_ui() -> void:
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 
@@ -89,13 +90,13 @@ func _build_ui() -> void:
 	root.add_child(_health_bar)
 
 	_health_label = Label.new()
-	_health_label.anchor_left = 1.0
-	_health_label.anchor_right = 1.0
-	_health_label.offset_left = -286.0
+	_health_label.anchor_left = 0.0
+	_health_label.anchor_right = 0.0
+	_health_label.offset_left = 18.0
 	_health_label.offset_top = 110.0
-	_health_label.offset_right = -22.0
+	_health_label.offset_right = 282.0
 	_health_label.offset_bottom = 140.0
-	_health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_health_label.add_theme_font_size_override("font_size", 22)
 	_health_label.text = "الصحة 100 / 100"
 	root.add_child(_health_label)
