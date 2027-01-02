@@ -97,7 +97,7 @@ void fragment() {
 func _build_natural_boundaries() -> void:
 	var dressing := Node3D.new()
 	dressing.name = "NaturalForestBoundary"
-	get_parent().add_child(dressing)
+	get_parent().add_child.call_deferred(dressing)
 	var trunk_mesh := CylinderMesh.new()
 	trunk_mesh.top_radius = 0.20
 	trunk_mesh.bottom_radius = 0.43
@@ -184,7 +184,7 @@ func _build_canopy_ceiling() -> void:
 	material.emission = Color(0.025, 0.065, 0.045)
 	material.emission_energy_multiplier = 0.32
 	ceiling.material_override = material
-	get_parent().add_child(ceiling)
+	get_parent().add_child.call_deferred(ceiling)
 
 
 func _tune_lighting() -> void:
