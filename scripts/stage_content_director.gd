@@ -19,7 +19,7 @@ const OPTIONAL_HAZARDS := [
 ]
 
 static func configure(root: Node, level_number: int) -> void:
-	var enabled: Array[String] = []
+	var enabled: Array = []
 	match level_number:
 		1, 2, 3:
 			enabled = OPTIONAL_HAZARDS.duplicate()
