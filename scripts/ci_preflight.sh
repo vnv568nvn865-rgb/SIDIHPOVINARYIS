@@ -35,6 +35,8 @@ run_stage() {
   echo "::endgroup::"
 }
 
+run_stage "Prepare bundled CC0 forest assets" "$LOG_DIR/assets.log" bash scripts/prepare_assets.sh
+
 run_stage "Import and scan project resources" "$LOG_DIR/import.log" \
   "$GODOT_BIN" --headless --editor --path "$ROOT_DIR" --quit
 
