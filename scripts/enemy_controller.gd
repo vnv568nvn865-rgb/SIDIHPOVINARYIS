@@ -111,8 +111,8 @@ func kill() -> void:
 		var pickup := SHIELD_PICKUP_SCENE.instantiate() as ShieldPickup
 		if pickup != null:
 			pickup.duration = dropped_shield_duration
-			get_tree().current_scene.add_child(pickup)
 			pickup.global_position = global_position + Vector3.UP * 0.65
+			get_tree().current_scene.add_child(pickup)
 	if enemy_type == EnemyType.FLYING_WASP or enemy_type == EnemyType.WATER_FISH:
 		var fall_tween := create_tween()
 		fall_tween.tween_property(self, "position:y", position.y - 8.0, 0.65)
