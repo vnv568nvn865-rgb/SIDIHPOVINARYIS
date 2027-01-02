@@ -252,7 +252,7 @@ func _build_ground() -> void:
 			var b := a + 1
 			var c := a + xs + 1
 			var d := c + 1
-			indices.append_array(PackedInt32Array([a, c, b, b, c, d]))
+			indices.append_array(PackedInt32Array([a, b, c, b, d, c]))
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices
@@ -264,7 +264,7 @@ func _build_ground() -> void:
 	var ground := MeshInstance3D.new()
 	ground.name = "ContinuousNaturalForestFloor"
 	ground.mesh = mesh
-	ground.material_override = load("res://assets/forest/forest_ground.gdshader")
+	var ground_material := ShaderMaterial.new()\n\tground_material.shader = load("res://assets/forest/forest_ground.gdshader") as Shader\n\tground.material_override = ground_material
 	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ground.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 	add_child(ground)
