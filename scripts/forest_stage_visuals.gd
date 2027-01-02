@@ -3,7 +3,7 @@ extends Node3D
 
 const COURSE_START_Z := 43.0
 const COURSE_END_Z := -309.0
-const TREE_SIDES := [-1.0, 1.0]
+const TREE_SIDES: Array[float] = [-1.0, 1.0]
 
 func _ready() -> void:
 	var stage_root := get_parent() as Node3D
@@ -38,26 +38,12 @@ func _setup_environment(stage_root: Node3D) -> void:
 	environment.glow_intensity = 0.5
 	environment.glow_strength = 0.8
 	environment.glow_bloom = 0.1
-	environment.fog_enabled = true
+	environment.fog_enabled = false
 	environment.fog_light_color = Color(0.63, 0.76, 0.65)
 	environment.fog_density = 0.004
 	world.environment = environment
 	stage_root.add_child(world)
 
-	# The closed roof is deliberately finished like a blue sky, not left as a flat ceiling.
-	var ceiling := MeshInstance3D.new()
-	var ceiling_mesh := BoxMesh.new()
-	ceiling_mesh.size = Vector3(28.0, 0.5, 370.0)
-	ceiling.mesh = ceiling_mesh
-	ceiling.position = Vector3(0.0, 10.5, -132.0)
-	var ceiling_material := StandardMaterial3D.new()
-	ceiling_material.albedo_color = Color(0.36, 0.67, 0.82)
-	ceiling_material.emission_enabled = true
-	ceiling_material.emission = Color(0.12, 0.24, 0.31)
-	ceiling_material.emission_energy_multiplier = 0.35
-	ceiling_material.roughness = 1.0
-	ceiling.material_override = ceiling_material
-	stage_root.add_child(ceiling)
 
 
 func _style_existing_course(stage_root: Node3D) -> void:
