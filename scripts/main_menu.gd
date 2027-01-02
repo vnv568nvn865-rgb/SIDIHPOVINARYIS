@@ -174,6 +174,7 @@ func _enter_loaded_stage() -> void:
 	if packed_stage == null:
 		_loading_label.text = "تعذر فتح المرحلة"
 		return
+	GameManager.cached_stage = packed_stage
 	var error := get_tree().change_scene_to_packed(packed_stage)
 	if error != OK:
 		_loading_label.text = "تعذر فتح المرحلة"
