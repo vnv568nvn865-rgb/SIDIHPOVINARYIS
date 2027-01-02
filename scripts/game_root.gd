@@ -1,5 +1,7 @@
 extends Node3D
 
+const StageContentDirector = preload("res://scripts/stage_content_director.gd")
+
 @export var fall_death_height := -8.0
 @onready var player: PlayerController = $Player
 @onready var controls: TouchControls = $TouchControls
@@ -9,6 +11,7 @@ var _death_reported := false
 var _forest_ready := false
 
 func _ready() -> void:
+	StageContentDirector.configure(self, GameManager.current_level)
 	var forest := get_node_or_null("ForestStageVisuals")
 	if forest == null or not forest.has_signal("preparation_finished"):
 		lifecycle_ui.show_preparation_error("تعذر بدء تجهيز الغابة. لم يتم تشغيل اللعب حفاظاً على سلامة المرحلة.")
