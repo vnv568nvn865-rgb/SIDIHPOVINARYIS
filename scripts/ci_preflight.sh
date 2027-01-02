@@ -43,6 +43,9 @@ run_stage "Import and scan project resources" "$LOG_DIR/import.log" \
 run_stage "Validate all campaign stage catalogs and biome textures" "$LOG_DIR/stage-assets.log" \
   "$GODOT_BIN" --headless --path "$ROOT_DIR" --script res://scripts/stage_asset_smoke.gd
 
+run_stage "Validate all 15 stage layouts against the shared prototype" "$LOG_DIR/stage-layouts.log" \
+  "$GODOT_BIN" --headless --path "$ROOT_DIR" --script res://scripts/stage_layout_smoke.gd
+
 run_stage "Boot configured main scene and compile its dependencies (headless)" "$LOG_DIR/main-scene.log" \
   "$GODOT_BIN" --headless --path "$ROOT_DIR" --quit-after 60
 

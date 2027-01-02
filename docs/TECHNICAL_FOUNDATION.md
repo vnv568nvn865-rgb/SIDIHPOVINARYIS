@@ -49,3 +49,11 @@
 - `scripts/stage_content_director.gd` enables only the hazard families intended for the selected stage. The current stage scene remains the shared mechanics prototype; distinct production obstacle layouts and final art passes are still under construction.
 - Main campaign progress (stages 1–12), completed-stage records, and campaign start time are saved locally. Stages 13–15 unlock by completing all first 12 stages within 48 hours or by spending 30 emeralds.
 - CI includes a stage-catalog smoke check that loads every referenced stage prop and ground/roof/grass texture before Android export.
+
+
+## Shared prototype stage layouts
+
+- `scripts/stage_layout_director.gd` provides deterministic per-level placements for the existing jump step, crouch beam, jump pad, crossing jump pad, and breakable wall. Level 1 retains the exact prototype placements; levels 2–15 receive authored variations on the existing safe floor sections.
+- `scripts/game_root.gd` applies the stage hazard profile and layout profile before environment preparation and before play begins.
+- `scripts/stage_layout_smoke.gd` instantiates the shared prototype and configures every level from 1 through 15. CI runs this after the asset-catalog check.
+- This is the first structural pass for campaign variation, not a claim that the seven biome stages already have their final unique obstacle art or bespoke geometry. Those content passes remain part of the build roadmap.
