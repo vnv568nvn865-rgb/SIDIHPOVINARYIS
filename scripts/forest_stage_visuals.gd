@@ -20,6 +20,11 @@ var rng := RandomNumberGenerator.new()
 var trees: Array[Mesh] = []
 var leaves: Array[Mesh] = []
 var grasses: Array[Mesh] = []
+const CHUNK_COUNT := 10
+const CHUNK_START_Z := 47.0
+const CHUNK_LENGTH := 35.4
+var _tree_shadow_batches: Array[MultiMeshInstance3D] = []
+var _shadow_update_elapsed := 0.0
 
 func _ready() -> void:
 	# Keep the first gameplay frame responsive: prepare the environment in
@@ -29,9 +34,11 @@ func _ready() -> void:
 
 func _prepare_forest() -> void:
 	rng.seed = 731942
-	print("[FOREST_PREP] begin")
+	var prep_started := Time.get_ticks_msec()
+	print("[FOREST_PREP] begin; planned_tree_canopy_grass_triangles=1587536")
 	await get_tree().process_frame
 	await _load_models_incrementally()
+	_log_prep_phase("asset_load", prep_started)
 	await get_tree().process_frame
 	if trees.is_empty() or grasses.is_empty():
 		var reason := "Forest assets did not load (trees=%d, grass=%d)." % [trees.size(), grasses.size()]
@@ -39,22 +46,70 @@ func _prepare_forest() -> void:
 		preparation_finished.emit(false, reason)
 		return
 	_build_tree_layers()
+	_log_prep_phase("tree_batches", prep_started)
 	await get_tree().process_frame
 	_build_canopy()
+	_log_prep_phase("canopy_batches", prep_started)
 	await get_tree().process_frame
 	_build_grass()
+	_log_prep_phase("grass_batches", prep_started)
 	await get_tree().process_frame
 	_build_roots()
 	await get_tree().process_frame
 	_build_rocks()
+	_log_prep_phase("roots_rocks", prep_started)
 	await get_tree().process_frame
 	await _build_ground_incrementally()
+	_log_prep_phase("ground", prep_started)
 	await get_tree().process_frame
 	_set_lighting()
+	_apply_mobile_view_distance()
+	_update_near_tree_shadows()
 	await get_tree().process_frame
 	_hide_placeholder_art()
-	print("[FOREST_READY] Environment preparation completed. static_memory=%d" % Performance.get_monitor(Performance.MEMORY_STATIC))
+	set_process(true)
+	_log_prep_phase("complete", prep_started)
+	print("[FOREST_READY] Environment preparation completed. static_memory=%d video_memory=%d" % [Performance.get_monitor(Performance.MEMORY_STATIC), Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)])
 	preparation_finished.emit(true, "Forest environment is ready.")
+
+func _process(delta: float) -> void:
+	_shadow_update_elapsed += delta
+	if _shadow_update_elapsed >= 0.75:
+		_shadow_update_elapsed = 0.0
+		_update_near_tree_shadows()
+
+func _chunk_for_z(z: float) -> int:
+	return clampi(int(floor((CHUNK_START_Z - z) / CHUNK_LENGTH)), 0, CHUNK_COUNT - 1)
+
+func _log_prep_phase(label: String, started_ms: int) -> void:
+	print("[FOREST_PREP] phase=%s elapsed_ms=%d static_memory=%d video_memory=%d objects=%d" % [
+		label,
+		Time.get_ticks_msec() - started_ms,
+		Performance.get_monitor(Performance.MEMORY_STATIC),
+		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED),
+		Performance.get_monitor(Performance.OBJECT_COUNT)
+	])
+
+func _apply_mobile_view_distance() -> void:
+	var player := get_parent().get_node_or_null("Player")
+	if player != null:
+		var camera := player.get_node_or_null("CameraPivot/Camera3D") as Camera3D
+		if camera != null:
+			camera.far = 90.0
+
+func _update_near_tree_shadows() -> void:
+	if _tree_shadow_batches.is_empty():
+		return
+	var player := get_parent().get_node_or_null("Player") as Node3D
+	if player == null:
+		return
+	for batch in _tree_shadow_batches:
+		if not is_instance_valid(batch):
+			continue
+		var chunk := int(batch.get_meta("forest_chunk", 99))
+		var chunk_center := CHUNK_START_Z - (float(chunk) + 0.5) * CHUNK_LENGTH
+		var near_player := absf(player.global_position.z - chunk_center) <= 55.0
+		batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if near_player else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _load_models_incrementally() -> void:
 	for path in TREE_PATHS:
@@ -129,9 +184,9 @@ func _place(list: Array, mesh: Mesh, pos: Vector3, scale_value: float, yaw: floa
 	pos.y = base_y - bounds.position.y * scale_value
 	list.append(Transform3D(basis, pos))
 
-func _batch(label: String, mesh: Mesh, transforms: Array, shadows: bool = true) -> void:
+func _batch(label: String, mesh: Mesh, transforms: Array, shadows: bool = true, material_override: Material = null) -> MultiMeshInstance3D:
 	if mesh == null or transforms.is_empty():
-		return
+		return null
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh
@@ -143,13 +198,18 @@ func _batch(label: String, mesh: Mesh, transforms: Array, shadows: bool = true) 
 	node.name = label
 	node.multimesh = mm
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.material_override = material_override
 	node.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 	add_child(node)
+	return node
 
 func _build_tree_layers() -> void:
 	var groups: Array = []
-	for i in range(trees.size()):
-		groups.append([])
+	for chunk in range(CHUNK_COUNT):
+		var chunk_groups: Array = []
+		for _variant in range(trees.size()):
+			chunk_groups.append([])
+		groups.append(chunk_groups)
 	for row in range(43):
 		var z0 := 37.0 - float(row) * 8.1
 		for side_index in range(2):
@@ -158,36 +218,51 @@ func _build_tree_layers() -> void:
 				var variant := (row * 3 + side_index * 2 + depth) % trees.size()
 				var x: float = [4.65, 6.45, 8.55][depth]
 				var pos := Vector3(side * x, 0.205, z0 + rng.randf_range(-2.8, 2.8) + float(depth) * 2.2)
-				_place(groups[variant], trees[variant], pos, rng.randf_range(0.88, 1.24), rng.randf_range(-PI, PI))
-	for i in range(groups.size()):
-		_batch("QuaterniusTreeLayer_%02d" % i, trees[i], groups[i])
+				var chunk := _chunk_for_z(pos.z)
+				_place(groups[chunk][variant], trees[variant], pos, rng.randf_range(0.88, 1.24), rng.randf_range(-PI, PI))
+	for chunk in range(CHUNK_COUNT):
+		for variant in range(trees.size()):
+			var batch := _batch("ForestTrees_C%02d_V%02d" % [chunk, variant], trees[variant], groups[chunk][variant], false)
+			if batch != null:
+				batch.set_meta("forest_chunk", chunk)
+				_tree_shadow_batches.append(batch)
 
 func _build_canopy() -> void:
 	var groups: Array = []
-	for i in range(leaves.size()):
-		groups.append([])
+	for chunk in range(CHUNK_COUNT):
+		var chunk_groups: Array = []
+		for _variant in range(leaves.size()):
+			chunk_groups.append([])
+		groups.append(chunk_groups)
 	for row in range(40):
 		var z := 39.0 - float(row) * 8.75 + rng.randf_range(-1.8, 1.8)
 		for side_index in range(2):
 			var side := -1.0 if side_index == 0 else 1.0
 			var variant := (row + side_index * 2) % leaves.size()
 			var pos := Vector3(side * rng.randf_range(1.45, 2.25), 6.5, z)
-			_place(groups[variant], leaves[variant], pos, rng.randf_range(0.82, 1.02), rng.randf_range(-PI, PI), 6.5)
-	for i in range(groups.size()):
-		_batch("NaturalCanopy_%02d" % i, leaves[i], groups[i], false)
+			var chunk := _chunk_for_z(pos.z)
+			_place(groups[chunk][variant], leaves[variant], pos, rng.randf_range(0.82, 1.02), rng.randf_range(-PI, PI), 6.5)
+	for chunk in range(CHUNK_COUNT):
+		for variant in range(leaves.size()):
+			_batch("NaturalCanopy_C%02d_V%02d" % [chunk, variant], leaves[variant], groups[chunk][variant], false)
 
 func _build_grass() -> void:
 	var groups: Array = []
-	for i in range(grasses.size()):
-		groups.append([])
+	for chunk in range(CHUNK_COUNT):
+		var chunk_groups: Array = []
+		for _variant in range(grasses.size()):
+			chunk_groups.append([])
+		groups.append(chunk_groups)
 	for i in range(760):
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var variant := i % grasses.size()
 		var x := rng.randf_range(2.15, 8.8)
 		var pos := Vector3(side * x, 0.205, rng.randf_range(-306.0, 42.0))
-		_place(groups[variant], grasses[variant], pos, rng.randf_range(0.72, 1.38), rng.randf_range(-PI, PI))
-	for i in range(groups.size()):
-		_batch("QuaterniusGrass_%02d" % i, grasses[i], groups[i], false)
+		var chunk := _chunk_for_z(pos.z)
+		_place(groups[chunk][variant], grasses[variant], pos, rng.randf_range(0.72, 1.38), rng.randf_range(-PI, PI))
+	for chunk in range(CHUNK_COUNT):
+		for variant in range(grasses.size()):
+			_batch("ForestGrass_C%02d_V%02d" % [chunk, variant], grasses[variant], groups[chunk][variant], false)
 
 func _build_roots() -> void:
 	var mesh := CylinderMesh.new()
@@ -197,26 +272,17 @@ func _build_roots() -> void:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.22, 0.12, 0.065)
 	mat.roughness = 1.0
-	var transforms: Array[Transform3D] = []
+	var groups: Array = []
+	for _chunk in range(CHUNK_COUNT):
+		groups.append([])
 	for i in range(190):
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var start := Vector3(side * rng.randf_range(4.15, 7.2), 0.24, rng.randf_range(-302.0, 38.0))
 		var direction := Vector3(-side * rng.randf_range(0.35, 1.25), 0.0, rng.randf_range(-1.15, 1.15))
 		var basis := Basis(Quaternion(Vector3.UP, direction.normalized())).scaled(Vector3(1.0, direction.length(), 1.0))
-		transforms.append(Transform3D(basis, start + direction * 0.5))
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = mesh
-	mm.instance_count = transforms.size()
-	mm.visible_instance_count = transforms.size()
-	for i in range(transforms.size()):
-		mm.set_instance_transform(i, transforms[i])
-	var roots := MultiMeshInstance3D.new()
-	roots.name = "NaturalExposedRoots"
-	roots.multimesh = mm
-	roots.material_override = mat
-	roots.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(roots)
+		groups[_chunk_for_z(start.z)].append(Transform3D(basis, start + direction * 0.5))
+	for chunk in range(CHUNK_COUNT):
+		_batch("NaturalExposedRoots_C%02d" % chunk, mesh, groups[chunk], false, mat)
 
 func _make_rock_mesh() -> Mesh:
 	var source := SphereMesh.new()
@@ -241,27 +307,17 @@ func _build_rocks() -> void:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.29, 0.30, 0.25)
 	mat.roughness = 0.96
-	var transforms: Array[Transform3D] = []
+	var groups: Array = []
+	for _chunk in range(CHUNK_COUNT):
+		groups.append([])
 	for i in range(145):
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var scale_value := rng.randf_range(0.38, 1.25)
 		var pos := Vector3(side * rng.randf_range(3.8, 8.4), 0.26, rng.randf_range(-304.0, 40.0))
 		var basis := Basis(Vector3.UP, rng.randf_range(-PI, PI)).scaled(Vector3(scale_value * rng.randf_range(0.8, 1.35), scale_value, scale_value))
-		transforms.append(Transform3D(basis, pos))
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = rock
-	mm.instance_count = transforms.size()
-	mm.visible_instance_count = transforms.size()
-	for i in range(transforms.size()):
-		mm.set_instance_transform(i, transforms[i])
-	var rocks := MultiMeshInstance3D.new()
-	rocks.name = "IrregularForestStones"
-	rocks.multimesh = mm
-	rocks.material_override = mat
-	rocks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	rocks.gi_mode = GeometryInstance3D.GI_MODE_STATIC
-	add_child(rocks)
+		groups[_chunk_for_z(pos.z)].append(Transform3D(basis, pos))
+	for chunk in range(CHUNK_COUNT):
+		_batch("IrregularForestStones_C%02d" % chunk, rock, groups[chunk], false, mat)
 
 func _build_ground_chunk(z_start: float, z_end: float, chunk_index: int) -> void:
 	var xs := 44
