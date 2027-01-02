@@ -198,8 +198,8 @@ scale = Vector3(1.7, 1, 1.7)
 has_escape_route = true
 
 [node name="FirePoolLethalSide" parent="." instance=ExtResource("fire_scene")]
-position = Vector3(3.0, 0.12, -60)
-scale = Vector3(1.0, 1, 1.0)
+position = Vector3(0, 0.12, -60)
+scale = Vector3(4.0, 1, 1.0)
 has_escape_route = false
 
 [node name="Goal" type="Area3D" parent="."]
