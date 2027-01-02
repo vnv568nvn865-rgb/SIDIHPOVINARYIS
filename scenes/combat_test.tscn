@@ -101,7 +101,7 @@ position = Vector3(4.2, 2, -10)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="EastWall"]
 shape = SubResource("WallShape")
 [node name="Mesh" type="MeshInstance3D" parent="EastWall"]
-mesh = SubResource("StepMesh")
+mesh = SubResource("WallMesh")
 surface_material_override/0 = SubResource("WallMaterial")
 
 [node name="CrouchBeam" type="StaticBody3D" parent="."]
