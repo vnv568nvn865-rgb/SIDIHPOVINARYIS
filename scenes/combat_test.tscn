@@ -22,7 +22,7 @@
 [ext_resource type="Script" path="res://scripts/flower_checkpoint.gd" id="flower_checkpoint"]
 [ext_resource type="Script" path="res://scripts/breakable_wall.gd" id="breakable_wall"]
 [ext_resource type="Script" path="res://scripts/jump_pad.gd" id="jump_pad"]
-[ext_resource type="Script" path="res://scripts/forest_stage_visuals.gd" id="forest_visuals"]
+[ext_resource type="PackedScene" path="res://scenes/forest_stage_environment.tscn" id="forest_environment"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/moving_bridge.tscn" id="bridge_scene"]
 
 [sub_resource type="CapsuleShape3D" id="PlayerCapsule"]
@@ -94,8 +94,7 @@ roughness = 0.38
 [node name="CombatTest" type="Node3D"]
 script = ExtResource("root")
 
-[node name="ForestStageVisuals" type="Node3D" parent="."]
-script = ExtResource("forest_visuals")
+[node name="ForestStageEnvironment" parent="." instance=ExtResource("forest_environment")]
 
 [node name="LevelManager" type="Node" parent="."]
 script = ExtResource("level_manager")
