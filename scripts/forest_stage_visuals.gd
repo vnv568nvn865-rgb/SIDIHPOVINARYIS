@@ -1,5 +1,7 @@
 extends Node3D
 
+signal preparation_finished(success: bool, details: String)
+
 const TREE_PATHS := [
 	"res://assets/forest/quaternius/CommonTree_1.gltf",
 	"res://assets/forest/quaternius/CommonTree_2.gltf",
@@ -27,12 +29,14 @@ func _ready() -> void:
 
 func _prepare_forest() -> void:
 	rng.seed = 731942
-	_hide_placeholder_art()
+	print("[FOREST_PREP] begin")
 	await get_tree().process_frame
 	await _load_models_incrementally()
 	await get_tree().process_frame
 	if trees.is_empty() or grasses.is_empty():
-		push_error("Forest assets did not load; refusing to build placeholder forest.")
+		var reason := "Forest assets did not load (trees=%d, grass=%d)." % [trees.size(), grasses.size()]
+		push_error(reason)
+		preparation_finished.emit(false, reason)
 		return
 	_build_tree_layers()
 	await get_tree().process_frame
@@ -47,7 +51,10 @@ func _prepare_forest() -> void:
 	await _build_ground_incrementally()
 	await get_tree().process_frame
 	_set_lighting()
-	print("[FOREST_READY] Environment preparation completed.")
+	await get_tree().process_frame
+	_hide_placeholder_art()
+	print("[FOREST_READY] Environment preparation completed. static_memory=%d" % Performance.get_monitor(Performance.MEMORY_STATIC))
+	preparation_finished.emit(true, "Forest environment is ready.")
 
 func _load_models_incrementally() -> void:
 	for path in TREE_PATHS:
@@ -208,7 +215,7 @@ func _build_roots() -> void:
 	roots.name = "NaturalExposedRoots"
 	roots.multimesh = mm
 	roots.material_override = mat
-	roots.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	roots.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(roots)
 
 func _make_rock_mesh() -> Mesh:
@@ -252,7 +259,7 @@ func _build_rocks() -> void:
 	rocks.name = "IrregularForestStones"
 	rocks.multimesh = mm
 	rocks.material_override = mat
-	rocks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	rocks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	rocks.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 	add_child(rocks)
 
@@ -325,9 +332,9 @@ func _set_lighting() -> void:
 		sun.light_color = Color(1.0, 0.91, 0.78)
 		sun.light_energy = 1.38
 		sun.shadow_enabled = true
-		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-		sun.directional_shadow_max_distance = 92.0
-		sun.directional_shadow_fade_start = 0.86
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+		sun.directional_shadow_max_distance = 58.0
+		sun.directional_shadow_fade_start = 0.82
 	for i in range(6):
 		var light := OmniLight3D.new()
 		light.name = "ForestBounce_%02d" % i
