@@ -208,6 +208,7 @@ func _build_tree_layers() -> void:
 
 func _build_canopy() -> void:
 	# Canopy is already part of each tree impostor texture; no duplicate meshes.
+	pass
 
 func _build_grass() -> void:
 	# Sparse, small grass cards replace hundreds of full 3D grass meshes.
