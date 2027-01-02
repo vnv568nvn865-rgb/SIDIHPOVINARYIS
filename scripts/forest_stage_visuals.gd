@@ -1,5 +1,7 @@
 extends Node3D
 
+const VisualCatalog = preload("res://scripts/stage_visual_catalog.gd")
+
 signal preparation_finished(success: bool, details: String)
 
 const TREE_IMPOSTOR_PATHS := [
@@ -12,6 +14,7 @@ const CANOPY_TEXTURE_PATH := "res://assets/forest/canopy_detail.svg"
 const GROUND_TEXTURE_PATH := "res://assets/forest/ground_detail.svg"
 
 var rng := RandomNumberGenerator.new()
+var _visual_config: Dictionary = {}
 var tree_impostors: Array[Texture2D] = []
 var grass_impostor: Texture2D
 var canopy_texture: Texture2D
@@ -29,13 +32,14 @@ func _ready() -> void:
 
 func _prepare_forest() -> void:
 	rng.seed = 731942
+	_visual_config = VisualCatalog.get_visual(GameManager.current_level)
 	var prep_started := Time.get_ticks_msec()
 	print("[FOREST_PREP] begin; forest_detail_mode=prebaked_impostors; crossed_tree_cards_four_triangles_each")
 	await get_tree().process_frame
 	await _load_models_incrementally()
 	_log_prep_phase("asset_load", prep_started)
 	await get_tree().process_frame
-	if tree_impostors.size() != TREE_IMPOSTOR_PATHS.size() or grass_impostor == null or canopy_texture == null:
+	if tree_impostors.size() != _visual_config.get("prop_paths", TREE_IMPOSTOR_PATHS).size() or (bool(_visual_config.get("use_grass", true)) and grass_impostor == null):
 		var reason := "Forest impostor textures did not load."
 		push_error(reason)
 		preparation_finished.emit(false, reason)
@@ -109,11 +113,18 @@ func _update_near_tree_shadows() -> void:
 
 func _load_models_incrementally() -> void:
 	tree_impostors.clear()
-	for path in TREE_IMPOSTOR_PATHS:
-		tree_impostors.append(load(path) as Texture2D)
+	var prop_paths: Array = _visual_config.get("prop_paths", TREE_IMPOSTOR_PATHS)
+	for path in prop_paths:
+		tree_impostors.append(load(str(path)) as Texture2D)
 		await get_tree().process_frame
-	grass_impostor = load(GRASS_IMPOSTOR_PATH) as Texture2D
-	canopy_texture = load(CANOPY_TEXTURE_PATH) as Texture2D
+	grass_impostor = null
+	if bool(_visual_config.get("use_grass", true)):
+		var grass_path := str(_visual_config.get("grass_texture", GRASS_IMPOSTOR_PATH))
+		grass_impostor = load(grass_path) as Texture2D
+	canopy_texture = null
+	var roof_path := str(_visual_config.get("roof_texture", CANOPY_TEXTURE_PATH))
+	if not roof_path.is_empty():
+		canopy_texture = load(roof_path) as Texture2D
 	await get_tree().process_frame
 
 func _hide_placeholder_art() -> void:
@@ -216,7 +227,8 @@ func _make_cross_tree_mesh(width: float, height: float) -> ArrayMesh:
 	return mesh
 
 func _build_tree_layers() -> void:
-	var tree_mesh := _make_cross_tree_mesh(5.4, 8.8)
+	var prop_size: Vector2 = _visual_config.get("prop_size", Vector2(5.4, 8.8))
+	var tree_mesh := _make_cross_tree_mesh(prop_size.x, prop_size.y)
 	var groups: Array = []
 	var materials: Array[StandardMaterial3D] = []
 	for variant in range(tree_impostors.size()):
@@ -275,8 +287,9 @@ func _build_canopy() -> void:
 	roof.name = "ClosedForestCanopyShell"
 	roof.mesh = shell
 	var material := StandardMaterial3D.new()
-	material.albedo_texture = canopy_texture
-	material.albedo_color = Color(0.78, 0.88, 0.66)
+	if canopy_texture != null:
+		material.albedo_texture = canopy_texture
+	material.albedo_color = _visual_config.get("roof_tint", Color(0.78, 0.88, 0.66))
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -319,6 +332,8 @@ func _style_breakable_barrier() -> void:
 
 
 func _build_grass() -> void:
+	if not bool(_visual_config.get("use_grass", true)) or grass_impostor == null:
+		return
 	# Sparse, small grass cards replace hundreds of full 3D grass meshes.
 	var quad := QuadMesh.new()
 	quad.size = Vector2(0.72, 0.95)
@@ -337,6 +352,8 @@ func _build_grass() -> void:
 		_batch("ForestGrassCards_C%02d" % chunk, quad, groups[chunk], false, material)
 
 func _build_roots() -> void:
+	if not bool(_visual_config.get("use_roots", true)):
+		return
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = 0.035
 	mesh.bottom_radius = 0.15
@@ -378,7 +395,7 @@ func _make_rock_mesh() -> Mesh:
 func _build_rocks() -> void:
 	var rock := _make_rock_mesh()
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.29, 0.30, 0.25)
+	mat.albedo_color = _visual_config.get("rock", Color(0.29, 0.30, 0.25))
 	mat.roughness = 0.96
 	var groups: Array = []
 	for _chunk in range(CHUNK_COUNT):
@@ -430,7 +447,9 @@ func _build_ground_chunk(z_start: float, z_end: float, chunk_index: int) -> void
 	ground.mesh = mesh
 	var ground_material := ShaderMaterial.new()
 	ground_material.shader = load("res://assets/forest/forest_ground.gdshader") as Shader
-	ground_material.set_shader_parameter("ground_texture", load(GROUND_TEXTURE_PATH))
+	ground_material.set_shader_parameter("ground_texture", load(str(_visual_config.get("ground_texture", GROUND_TEXTURE_PATH))))
+	ground_material.set_shader_parameter("moss_color", _visual_config.get("ground_moss", Color(0.15, 0.25, 0.085)))
+	ground_material.set_shader_parameter("stone_color", _visual_config.get("ground_stone", Color(0.34, 0.32, 0.25)))
 	ground.material_override = ground_material
 	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ground.gi_mode = GeometryInstance3D.GI_MODE_STATIC
@@ -449,11 +468,13 @@ func _set_lighting() -> void:
 	if world != null and world.environment != null:
 		var env := world.environment
 		env.background_mode = Environment.BG_COLOR
-		env.background_color = Color(0.025, 0.055, 0.032, 1.0)
+		var fog_color: Color = _visual_config.get("fog", Color(0.48, 0.57, 0.43))
+		var ambient_color: Color = _visual_config.get("ambient", Color(0.46, 0.56, 0.36))
+		env.background_color = fog_color.darkened(0.62)
 		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-		env.ambient_light_color = Color(0.46, 0.56, 0.36, 1.0)
+		env.ambient_light_color = ambient_color
 		env.fog_enabled = true
-		env.fog_light_color = Color(0.48, 0.57, 0.43)
+		env.fog_light_color = _visual_config.get("fog", Color(0.48, 0.57, 0.43))
 		env.fog_density = 0.00065
 		env.fog_sky_affect = 0.035
 		env.glow_enabled = true
@@ -463,7 +484,7 @@ func _set_lighting() -> void:
 		env.ambient_light_energy = 1.0
 	var sun := get_parent().get_node_or_null("WorldLight") as DirectionalLight3D
 	if sun != null:
-		sun.light_color = Color(1.0, 0.91, 0.78)
+		sun.light_color = _visual_config.get("sun", Color(1.0, 0.91, 0.78))
 		sun.light_energy = 1.38
 		sun.shadow_enabled = true
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
@@ -473,7 +494,7 @@ func _set_lighting() -> void:
 		var light := OmniLight3D.new()
 		light.name = "ForestBounce_%02d" % i
 		light.position = Vector3(-3.2 if i % 2 == 0 else 3.2, 3.2, 18.0 - float(i) * 62.0)
-		light.light_color = Color(0.66, 0.84, 0.48) if i % 2 == 0 else Color(1.0, 0.76, 0.52)
+		light.light_color = _visual_config.get("ambient", Color(0.46, 0.56, 0.36)) if i % 2 == 0 else _visual_config.get("sun", Color(1.0, 0.91, 0.78))
 		light.light_energy = 0.16
 		light.omni_range = 8.0
 		light.shadow_enabled = false
