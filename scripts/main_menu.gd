@@ -10,14 +10,18 @@ var _loading_bar: ProgressBar
 var _menu_loading_label: Label
 var _menu_loading_bar: ProgressBar
 var _stage_loading := false
+var _prepared_stage: Node3D
 const STAGE_SCENE_PATH := "res://scenes/combat_test.tscn"
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
 	_refresh()
 	_preload_stage()
 
 func _process(_delta: float) -> void:
+	if _prepared_stage != null:
+		return
 	var progress: Array = []
 	var status := ResourceLoader.load_threaded_get_status(STAGE_SCENE_PATH, progress)
 	var amount := 0.0
@@ -31,8 +35,8 @@ func _process(_delta: float) -> void:
 			_loading_detail.text = "جارٍ تحميل موارد المرحلة... %d%%" % roundi(amount * 100.0)
 			_loading_bar.value = amount * 100.0
 	elif status == ResourceLoader.THREAD_LOAD_LOADED:
-		_menu_loading_label.text = "المرحلة التجريبية جاهزة"
-		_menu_loading_bar.value = 100.0
+		_menu_loading_label.text = "تم تحميل ملفات المرحلة"
+		_menu_loading_bar.value = 70.0
 		if _stage_loading:
 			_enter_loaded_stage()
 	elif status == ResourceLoader.THREAD_LOAD_FAILED or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
@@ -191,22 +195,61 @@ func _start_game() -> void:
 	_preload_stage()
 
 func _enter_loaded_stage() -> void:
-	if not _stage_loading:
+	if not _stage_loading or _prepared_stage != null:
 		return
 	_stage_loading = false
-	_loading_bar.value = 100.0
-	_loading_detail.text = "اكتمل تجهيز المرحلة"
+	_loading_panel.visible = true
+	_loading_label.text = "نجهّز الغابة قبل الدخول"
+	_loading_detail.text = "تحميل ملفات المرحلة اكتمل. الآن نبني الأشجار والأرض والإضاءة..."
+	_loading_bar.value = 70.0
 	var packed_stage := ResourceLoader.load_threaded_get(STAGE_SCENE_PATH) as PackedScene
 	if packed_stage == null:
-		_loading_panel.visible = true
-		_loading_label.text = "تعذر فتح المرحلة"
+		_show_stage_error("تعذر فتح ملفات المرحلة.")
 		return
 	GameManager.cached_stage = packed_stage
-	var error := get_tree().change_scene_to_packed(packed_stage)
-	if error != OK:
-		_loading_panel.visible = true
-		_loading_label.text = "تعذر فتح المرحلة"
-		_loading_detail.text = "رمز الخطأ: %s" % error
+	var instance := packed_stage.instantiate() as Node3D
+	if instance == null:
+		_show_stage_error("تعذر إنشاء المرحلة.")
+		return
+	instance.visible = false
+	get_tree().root.add_child(instance)
+	_prepared_stage = instance
+	var forest := instance.get_node_or_null("ForestStageVisuals")
+	if forest == null or not forest.has_signal("preparation_finished"):
+		_prepared_stage.queue_free()
+		_prepared_stage = null
+		_show_stage_error("لم يتم العثور على نظام تجهيز الغابة.")
+		return
+	for child in instance.get_children():
+		if child is CanvasLayer:
+			(child as CanvasLayer).visible = false
+	forest.preparation_finished.connect(_on_stage_preparation_finished)
+
+func _on_stage_preparation_finished(success: bool, details: String) -> void:
+	if _prepared_stage == null:
+		return
+	if not success:
+		_prepared_stage.queue_free()
+		_prepared_stage = null
+		_show_stage_error("لم يكتمل تجهيز الغابة: " + details)
+		return
+	_loading_bar.value = 100.0
+	_loading_label.text = "اكتمل تجهيز الغابة"
+	_loading_detail.text = "تم تجهيز البيئة بالكامل. جارٍ فتح المرحلة..."
+	for child in _prepared_stage.get_children():
+		if child is CanvasLayer:
+			(child as CanvasLayer).visible = true
+	_prepared_stage.visible = true
+	get_tree().current_scene = _prepared_stage
+	queue_free()
+
+func _show_stage_error(details: String) -> void:
+	_loading_panel.visible = true
+	_loading_label.text = "تعذر تجهيز المرحلة"
+	_loading_detail.text = details
+	_loading_bar.value = 0.0
+	_menu.visible = true
+	_stage_loading = false
 
 func _select_level() -> void:
 	_status.text = "المتاح حالياً: النموذج التجريبي. المراحل النهائية ستُصمم لاحقاً."
