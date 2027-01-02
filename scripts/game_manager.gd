@@ -12,6 +12,9 @@ enum State { PLAYING, PAUSED, DYING, COMPLETED }
 const SAVE_PATH := "user://player_progress.cfg"
 const SAVE_SECTION := "progress"
 const MAX_LEVELS := 15
+const CAMPAIGN_LEVELS := 12
+const SPECIAL_UNLOCK_COST := 30
+const SPEEDRUN_UNLOCK_WINDOW := 48 * 60 * 60
 const LEVEL_TIME_LIMIT := 250.0
 const GOLD_PER_EMERALD := 25
 const RUN_GOLD_LIMIT := 50
@@ -24,6 +27,9 @@ var state: State = State.PLAYING
 var cached_stage: PackedScene
 var current_level := 1
 var highest_unlocked_level := 1
+var special_levels_unlocked := false
+var completed_levels: Array[int] = []
+var campaign_started_unix := 0
 var death_reason := "fall"
 var remaining_time := LEVEL_TIME_LIMIT
 var elapsed_time := 0.0
@@ -57,9 +63,23 @@ func _process(delta: float) -> void:
 		time_updated.emit(0.0)
 		mark_player_died("time_up")
 
+func is_level_unlocked(level_number: int) -> bool:
+	if level_number < 1 or level_number > MAX_LEVELS:
+		return false
+	if level_number <= CAMPAIGN_LEVELS:
+		return level_number <= highest_unlocked_level
+	return special_levels_unlocked and level_number <= highest_unlocked_level
+
 func start_level(level_number: int = 0) -> void:
 	if level_number > 0:
-		current_level = clampi(level_number, 1, MAX_LEVELS)
+		if is_level_unlocked(level_number):
+			current_level = level_number
+		else:
+			push_warning("Attempted to start a locked level: %d" % level_number)
+			current_level = clampi(highest_unlocked_level, 1, CAMPAIGN_LEVELS)
+	if current_level == 1 and campaign_started_unix <= 0:
+		campaign_started_unix = int(Time.get_unix_time_from_system())
+		_save_progress()
 	if not checkpoint_active:
 		checkpoint_position = Vector3.ZERO
 	death_reason = "fall"
@@ -110,19 +130,47 @@ func complete_level() -> bool:
 	if best_completion_time <= 0.0 or last_completion_time < best_completion_time:
 		best_completion_time = last_completion_time
 		_save_best_time(current_level, best_completion_time)
+	if not completed_levels.has(current_level):
+		completed_levels.append(current_level)
 	checkpoint_active = false
 	checkpoint_position = Vector3.ZERO
+	var previous_unlocked := highest_unlocked_level
+	if current_level < CAMPAIGN_LEVELS and highest_unlocked_level <= current_level:
+		highest_unlocked_level = current_level + 1
+	if current_level == CAMPAIGN_LEVELS and _completed_main_campaign():
+		var now := int(Time.get_unix_time_from_system())
+		if campaign_started_unix > 0 and now - campaign_started_unix <= SPEEDRUN_UNLOCK_WINDOW:
+			special_levels_unlocked = true
+			highest_unlocked_level = MAX_LEVELS
+	if current_level > CAMPAIGN_LEVELS and special_levels_unlocked and current_level < MAX_LEVELS:
+		highest_unlocked_level = maxi(highest_unlocked_level, current_level + 1)
 	_save_progress()
 	_set_state(State.COMPLETED)
-	if current_level < MAX_LEVELS and highest_unlocked_level <= current_level:
-		highest_unlocked_level = current_level + 1
-		_save_progress()
+	if highest_unlocked_level != previous_unlocked:
 		unlocked_level_changed.emit(highest_unlocked_level)
 	level_completed.emit(current_level)
 	return true
 
+func _completed_main_campaign() -> bool:
+	for level_number in range(1, CAMPAIGN_LEVELS + 1):
+		if not completed_levels.has(level_number):
+			return false
+	return true
+
+func unlock_special_levels_with_emeralds() -> bool:
+	if special_levels_unlocked or emeralds < SPECIAL_UNLOCK_COST:
+		return false
+	emeralds -= SPECIAL_UNLOCK_COST
+	special_levels_unlocked = true
+	highest_unlocked_level = MAX_LEVELS
+	_save_progress()
+	wallet_changed.emit()
+	unlocked_level_changed.emit(highest_unlocked_level)
+	return true
+
 func advance_to_next_level() -> bool:
 	if state != State.COMPLETED or current_level >= MAX_LEVELS: return false
+	if not is_level_unlocked(current_level + 1): return false
 	current_level += 1
 	_set_state(State.PLAYING)
 	get_tree().paused = false
@@ -236,6 +284,15 @@ func _load_progress() -> void:
 		_save_progress()
 		return
 	highest_unlocked_level = clampi(int(config.get_value(SAVE_SECTION, "highest_unlocked_level", 1)), 1, MAX_LEVELS)
+	special_levels_unlocked = bool(config.get_value(SAVE_SECTION, "special_levels_unlocked", highest_unlocked_level > CAMPAIGN_LEVELS))
+	if not special_levels_unlocked:
+		highest_unlocked_level = mini(highest_unlocked_level, CAMPAIGN_LEVELS)
+	completed_levels.clear()
+	for value in config.get_value(SAVE_SECTION, "completed_levels", []):
+		var completed_number := int(value)
+		if completed_number >= 1 and completed_number <= MAX_LEVELS and not completed_levels.has(completed_number):
+			completed_levels.append(completed_number)
+	campaign_started_unix = maxi(0, int(config.get_value(SAVE_SECTION, "campaign_started_unix", 0)))
 	gold = maxi(0, int(config.get_value(SAVE_SECTION, "gold", 0)))
 	emeralds = maxi(0, int(config.get_value(SAVE_SECTION, "emeralds", 5)))
 	flowers = maxi(0, int(config.get_value(SAVE_SECTION, "flowers", 2)))
@@ -247,6 +304,9 @@ func _save_progress() -> void:
 	var config := ConfigFile.new()
 	config.load(SAVE_PATH)
 	config.set_value(SAVE_SECTION, "highest_unlocked_level", highest_unlocked_level)
+	config.set_value(SAVE_SECTION, "special_levels_unlocked", special_levels_unlocked)
+	config.set_value(SAVE_SECTION, "completed_levels", completed_levels)
+	config.set_value(SAVE_SECTION, "campaign_started_unix", campaign_started_unix)
 	config.set_value(SAVE_SECTION, "gold", gold)
 	config.set_value(SAVE_SECTION, "emeralds", emeralds)
 	config.set_value(SAVE_SECTION, "flowers", flowers)

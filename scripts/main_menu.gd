@@ -1,5 +1,12 @@
 extends Control
 
+const StageCatalog = preload("res://scripts/stage_catalog.gd")
+
+var _selected_level := 1
+var _level_select: VBoxContainer
+var _level_detail: Label
+var _level_buttons: Array[Button] = []
+var _special_unlock_button: Button
 var _status: Label
 var _shop: VBoxContainer
 var _menu: VBoxContainer
@@ -15,6 +22,7 @@ const STAGE_SCENE_PATH := "res://scenes/combat_test.tscn"
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_selected_level = GameManager.current_level if GameManager.is_level_unlocked(GameManager.current_level) else 1
 	_build()
 	_refresh()
 	_preload_stage()
@@ -130,6 +138,36 @@ func _build() -> void:
 	_add_button(_shop, "زيادة الوقت عند الخسارة: 15 ثانية / زمردة", _time_info)
 	_add_button(_shop, "عودة", _close_shop)
 
+	_level_select = VBoxContainer.new()
+	_level_select.add_theme_constant_override("separation", 8)
+	_level_select.visible = false
+	layout.add_child(_level_select)
+	var level_heading := Label.new()
+	level_heading.text = "اختيار المرحلة"
+	level_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	level_heading.add_theme_font_size_override("font_size", 28)
+	_level_select.add_child(level_heading)
+	_level_detail = Label.new()
+	_level_detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_level_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_level_detail.add_theme_font_size_override("font_size", 18)
+	_level_select.add_child(_level_detail)
+	_level_buttons.clear()
+	for level_number in range(1, GameManager.MAX_LEVELS + 1):
+		var level_button := Button.new()
+		level_button.custom_minimum_size.y = 54.0
+		level_button.add_theme_font_size_override("font_size", 20)
+		level_button.pressed.connect(_choose_level.bind(level_number))
+		_level_select.add_child(level_button)
+		_level_buttons.append(level_button)
+	_special_unlock_button = Button.new()
+	_special_unlock_button.text = "فتح المراحل الخاصة الثلاث - 30 زمردة"
+	_special_unlock_button.custom_minimum_size.y = 54.0
+	_special_unlock_button.add_theme_font_size_override("font_size", 19)
+	_special_unlock_button.pressed.connect(_unlock_special_levels)
+	_level_select.add_child(_special_unlock_button)
+	_add_button(_level_select, "عودة للقائمة", _close_level_select)
+
 	var footer := Label.new()
 	footer.text = "الإعدادات الأساسية متاحة من واجهة التحكم أثناء المرحلة."
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -176,10 +214,26 @@ func _add_button(parent: VBoxContainer, caption: String, action: Callable) -> vo
 	parent.add_child(button)
 
 func _refresh() -> void:
-	_status.text = "ذهب %d   |   زمرد %d   |   زهور %d   |   دروع %d   |   كرز %d" % [GameManager.gold, GameManager.emeralds, GameManager.flowers, GameManager.shields, GameManager.cherries]
+	var stage_name := StageCatalog.get_stage_name(_selected_level)
+	_status.text = "%s  |  ذهب %d   |   زمرد %d   |   زهور %d   |   دروع %d   |   كرز %d" % [stage_name, GameManager.gold, GameManager.emeralds, GameManager.flowers, GameManager.shields, GameManager.cherries]
+	for index in range(_level_buttons.size()):
+		var level_number := index + 1
+		var stage: Dictionary = StageCatalog.get_stage(level_number)
+		var unlocked := GameManager.is_level_unlocked(level_number)
+		var marker := "✓" if GameManager.completed_levels.has(level_number) else ("▶" if unlocked else "🔒")
+		_level_buttons[index].text = "%s  %02d - %s (%s)" % [marker, level_number, stage.get("name", "مرحلة"), stage.get("biome", "")]
+		_level_buttons[index].disabled = not unlocked
+		_level_buttons[index].modulate = Color(1, 1, 1, 1) if unlocked else Color(0.62, 0.62, 0.62, 1)
+	if _level_detail != null:
+		var selected_stage: Dictionary = StageCatalog.get_stage(_selected_level)
+		_level_detail.text = "%s\n%s" % [selected_stage.get("biome", ""), selected_stage.get("description", "")]
+	if _special_unlock_button != null:
+		_special_unlock_button.visible = not GameManager.special_levels_unlocked
+		_special_unlock_button.disabled = GameManager.emeralds < GameManager.SPECIAL_UNLOCK_COST
+		_special_unlock_button.text = "فتح المراحل الخاصة الثلاث - 30 زمردة (لديك %d)" % GameManager.emeralds
 
 func _start_game() -> void:
-	GameManager.current_level = 1
+	GameManager.current_level = _selected_level
 	_menu.visible = false
 	_shop.visible = false
 	var status := ResourceLoader.load_threaded_get_status(STAGE_SCENE_PATH)
@@ -252,7 +306,27 @@ func _show_stage_error(details: String) -> void:
 	_stage_loading = false
 
 func _select_level() -> void:
-	_status.text = "المتاح حالياً: النموذج التجريبي. المراحل النهائية ستُصمم لاحقاً."
+	_menu.visible = false
+	_shop.visible = false
+	_level_select.visible = true
+	_refresh()
+
+func _choose_level(level_number: int) -> void:
+	if not GameManager.is_level_unlocked(level_number):
+		return
+	_selected_level = level_number
+	_level_select.visible = false
+	_menu.visible = true
+	_refresh()
+
+func _close_level_select() -> void:
+	_level_select.visible = false
+	_menu.visible = true
+
+func _unlock_special_levels() -> void:
+	var unlocked := GameManager.unlock_special_levels_with_emeralds()
+	_notify("تم فتح المراحل الخاصة الثلاث." if unlocked else "تحتاج إلى 30 زمردة لفتح المراحل الخاصة.")
+	_refresh()
 
 func _open_shop() -> void:
 	_menu.visible = false
