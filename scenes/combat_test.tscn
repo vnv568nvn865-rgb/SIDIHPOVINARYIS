@@ -1,4 +1,4 @@
-[gd_scene load_steps=42 format=3]
+[gd_scene load_steps=46 format=3]
 
 [ext_resource type="Script" path="res://scripts/game_root.gd" id="root"]
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="player"]
@@ -178,7 +178,7 @@ mesh = SubResource("BreakWallMesh")
 surface_material_override/0 = SubResource("ObstacleMaterial")
 
 [node name="UpJumpPad" type="Area3D" parent="."]
-position = Vector3(-2.2, 0.12, 17.0)
+position = Vector3(0, 0.12, 17.0)
 script = ExtResource("jump_pad")
 mode = 0
 jump_height = 2.8
