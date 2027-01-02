@@ -59,8 +59,9 @@ func _style_existing_course() -> void:
 	floor_material.albedo_color = Color(0.19, 0.27, 0.15)
 	floor_material.roughness = 1.0
 	floor_material.uv1_scale = Vector3(2.0, 2.0, 2.0)
+	var stage_root := get_parent() as Node3D
 	for node_name in ["FloorFront/Mesh", "FloorBack/Mesh", "FloorEnd/Mesh"]:
-		var mesh_instance := get_node_or_null(node_name) as MeshInstance3D
+		var mesh_instance := stage_root.get_node_or_null(node_name) as MeshInstance3D
 		if mesh_instance != null:
 			mesh_instance.material_override = floor_material
 
@@ -68,11 +69,11 @@ func _style_existing_course() -> void:
 	wall_material.albedo_color = Color(0.12, 0.22, 0.13)
 	wall_material.roughness = 0.96
 	for node_name in ["WestWall/Mesh", "EastWall/Mesh"]:
-		var wall_mesh := get_node_or_null(node_name) as MeshInstance3D
+		var wall_mesh := stage_root.get_node_or_null(node_name) as MeshInstance3D
 		if wall_mesh != null:
 			wall_mesh.material_override = wall_material
 
-	var light := get_parent().get_node_or_null("WorldLight") as DirectionalLight3D
+	var light := stage_root.get_node_or_null("WorldLight") as DirectionalLight3D
 	if light != null:
 		light.light_color = Color(1.0, 0.91, 0.73)
 		light.light_energy = 1.35
@@ -106,7 +107,7 @@ func _add_tree_belts() -> void:
 	for i in range(72):
 		var z := lerpf(COURSE_START_Z, COURSE_END_Z, float(i) / 71.0) + rng.randf_range(-2.0, 2.0)
 		var side := TREE_SIDES[i % 2]
-		var x := side * rng.randf_range(2.9, 3.55)
+		var x := side * rng.randf_range(2.55, 3.15)
 		var height_scale := rng.randf_range(0.82, 1.24)
 		var tree_pos := Vector3(x, 2.7 * height_scale, z)
 		trunks.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(1.0, height_scale, 1.0)), tree_pos))
@@ -130,7 +131,7 @@ func _add_understory() -> void:
 	for i in range(150):
 		var z := rng.randf_range(COURSE_END_Z, COURSE_START_Z)
 		var side := TREE_SIDES[i % 2]
-		var x := side * rng.randf_range(3.0, 3.72)
+		var x := side * rng.randf_range(2.75, 3.45)
 		var scale := Vector3(rng.randf_range(0.7, 1.5), rng.randf_range(0.65, 1.15), rng.randf_range(0.7, 1.4))
 		bushes.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(scale), Vector3(x, 0.35, z)))
 	add_child(bushes)
@@ -149,7 +150,7 @@ func _add_canopy_clouds() -> void:
 	var clouds := _make_multimesh(cloud_mesh, cloud_material, 48)
 	for i in range(48):
 		var z := rng.randf_range(COURSE_END_Z, COURSE_START_Z)
-		var x := rng.randf_range(-11.0, 11.0)
+		var x := rng.randf_range(-3.2, 3.2)
 		var scale := Vector3(rng.randf_range(1.5, 3.0), rng.randf_range(0.28, 0.62), rng.randf_range(1.2, 2.4))
 		clouds.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(scale), Vector3(x, 8.2, z)))
 	add_child(clouds)
@@ -167,7 +168,7 @@ func _add_ground_details() -> void:
 	var stones := _make_multimesh(stone_mesh, stone_material, 90)
 	for i in range(90):
 		var side := TREE_SIDES[i % 2]
-		var x := side * rng.randf_range(3.35, 3.82)
+		var x := side * rng.randf_range(3.0, 3.55)
 		var z := rng.randf_range(COURSE_END_Z, COURSE_START_Z)
 		var scale := Vector3(rng.randf_range(0.5, 1.6), rng.randf_range(0.35, 0.8), rng.randf_range(0.5, 1.4))
 		stones.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(scale), Vector3(x, 0.12, z)))
@@ -182,4 +183,6 @@ func _make_multimesh(mesh: Mesh, material: Material, count: int) -> MultiMeshIns
 	var instance := MultiMeshInstance3D.new()
 	instance.multimesh = multi
 	instance.material_override = material
+	# Keep generated forest geometry inside a reliable visibility bound.
+	instance.custom_aabb = AABB(Vector3(-15.0, -1.0, -315.0), Vector3(30.0, 20.0, 365.0))
 	return instance
