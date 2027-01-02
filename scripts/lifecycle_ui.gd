@@ -21,7 +21,6 @@ var _damage_protection_active := false
 var _shield_active := false
 var _flash_tween: Tween
 
-
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 20
@@ -36,7 +35,6 @@ func _ready() -> void:
 		_on_health_changed(player.current_health, player.maximum_health)
 	_refresh()
 
-
 func _build_ui() -> void:
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -46,10 +44,10 @@ func _build_ui() -> void:
 	_protection_frame = Panel.new()
 	_protection_frame.anchor_left = 1.0
 	_protection_frame.anchor_right = 1.0
-	_protection_frame.offset_left = -198.0
+	_protection_frame.offset_left = -224.0
 	_protection_frame.offset_top = 66.0
 	_protection_frame.offset_right = -12.0
-	_protection_frame.offset_bottom = 98.0
+	_protection_frame.offset_bottom = 102.0
 	_protection_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var frame_style := StyleBoxFlat.new()
 	frame_style.bg_color = Color(0.0, 0.0, 0.0, 0.0)
@@ -62,24 +60,24 @@ func _build_ui() -> void:
 
 	_health_bar = ProgressBar.new()
 	_health_bar.show_percentage = false
-	_health_bar.custom_minimum_size = Vector2(170, 20)
+	_health_bar.custom_minimum_size = Vector2(200, 24)
 	_health_bar.anchor_left = 1.0
 	_health_bar.anchor_right = 1.0
-	_health_bar.offset_left = -190.0
+	_health_bar.offset_left = -216.0
 	_health_bar.offset_top = 72.0
 	_health_bar.offset_right = -20.0
-	_health_bar.offset_bottom = 92.0
+	_health_bar.offset_bottom = 96.0
 	root.add_child(_health_bar)
 
 	_health_label = Label.new()
 	_health_label.anchor_left = 1.0
 	_health_label.anchor_right = 1.0
-	_health_label.offset_left = -190.0
-	_health_label.offset_top = 96.0
+	_health_label.offset_left = -216.0
+	_health_label.offset_top = 100.0
 	_health_label.offset_right = -20.0
-	_health_label.offset_bottom = 120.0
+	_health_label.offset_bottom = 126.0
 	_health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_health_label.add_theme_font_size_override("font_size", 16)
+	_health_label.add_theme_font_size_override("font_size", 18)
 	_health_label.text = "الصحة 100 / 100"
 	root.add_child(_health_label)
 
@@ -117,44 +115,36 @@ func _build_ui() -> void:
 	var layout := VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 14)
 	_panel.add_child(layout)
-
 	_title = Label.new()
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.add_theme_font_size_override("font_size", 30)
 	layout.add_child(_title)
-
 	_description = Label.new()
 	_description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	layout.add_child(_description)
-
 	_primary_button = Button.new()
 	_primary_button.custom_minimum_size.y = 54
 	_primary_button.pressed.connect(_on_primary_pressed)
 	layout.add_child(_primary_button)
-
 	_secondary_button = Button.new()
 	_secondary_button.custom_minimum_size.y = 48
 	_secondary_button.text = "إعادة المحاولة"
 	_secondary_button.pressed.connect(func() -> void: retry_requested.emit())
 	layout.add_child(_secondary_button)
 
-
 func _on_health_changed(current: float, maximum: float) -> void:
 	_health_bar.max_value = maximum
 	_health_bar.value = current
 	_health_label.text = "الصحة %d / %d" % [roundi(current), roundi(maximum)]
 
-
 func _on_protection_changed(active: bool, _remaining: float) -> void:
 	_damage_protection_active = active
 	_set_protection_frame(_damage_protection_active or _shield_active)
 
-
 func _on_shield_changed(active: bool, _remaining: float) -> void:
 	_shield_active = active
 	_set_protection_frame(_damage_protection_active or _shield_active)
-
 
 func _set_protection_frame(active: bool) -> void:
 	if _protection_frame.visible == active:
@@ -170,7 +160,6 @@ func _set_protection_frame(active: bool) -> void:
 	_protection_tween.tween_property(_protection_frame, "modulate:a", 0.28, 0.42)
 	_protection_tween.tween_property(_protection_frame, "modulate:a", 1.0, 0.42)
 
-
 func _on_damage_received(_amount: float, _source: String) -> void:
 	if _flash_tween != null and _flash_tween.is_running():
 		_flash_tween.kill()
@@ -178,10 +167,8 @@ func _on_damage_received(_amount: float, _source: String) -> void:
 	_flash_tween = create_tween()
 	_flash_tween.tween_property(_damage_flash, "color:a", 0.0, 0.28)
 
-
 func _on_state_changed(_previous: int, _next: int) -> void:
 	_refresh()
-
 
 func _refresh() -> void:
 	var state: int = GameManager.state
@@ -200,7 +187,7 @@ func _refresh() -> void:
 		GameManager.State.DYING:
 			_primary_button.disabled = false
 			_title.text = "انتهت المحاولة"
-			_description.text = "سقطت خارج حدود المرحلة. أعد المحاولة للبدء من جديد."
+			_description.text = _death_description(GameManager.death_reason)
 			_primary_button.text = "إعادة المحاولة"
 			_secondary_button.visible = false
 		GameManager.State.COMPLETED:
@@ -214,6 +201,18 @@ func _refresh() -> void:
 				_primary_button.disabled = true
 			_secondary_button.visible = false
 
+func _death_description(reason: String) -> String:
+	match reason:
+		"inescapable_fire":
+			return "دخلت منطقة نار قاتلة لا يوجد لها مخرج."
+		"carnivorous_plant":
+			return "أمسك بك النبات المفترس."
+		"fall":
+			return "سقطت خارج حدود الطريق."
+		"health_depleted":
+			return "نفدت صحتك بسبب الأضرار التي تلقيتها."
+		_:
+			return "انتهت المحاولة بسبب خطر في المرحلة."
 
 func _on_primary_pressed() -> void:
 	match GameManager.state:
