@@ -1,6 +1,8 @@
 extends CanvasLayer
 class_name LifecycleUI
 
+const StageCatalog = preload("res://scripts/stage_catalog.gd")
+
 signal pause_requested
 signal resume_requested
 signal retry_requested
@@ -280,9 +282,16 @@ func _refresh() -> void:
 		GameManager.State.COMPLETED:
 			_primary_button.disabled = false
 			_title.text = "أحسنت! اكتملت المرحلة"
-			_description.text = "زمن الإكمال: %s\nأفضل زمن: %s" % [GameManager.format_time(GameManager.last_completion_time), GameManager.format_time(GameManager.best_completion_time)]
-			if GameManager.current_level < GameManager.MAX_LEVELS:
+			var stage_name := StageCatalog.get_stage_name(GameManager.current_level)
+			_description.text = "%s\nزمن الإكمال: %s\nأفضل زمن: %s" % [stage_name, GameManager.format_time(GameManager.last_completion_time), GameManager.format_time(GameManager.best_completion_time)]
+			if GameManager.is_level_unlocked(GameManager.current_level + 1):
 				_primary_button.text = "المرحلة التالية"
+			elif GameManager.current_level == GameManager.CAMPAIGN_LEVELS:
+				_primary_button.text = "العودة إلى قائمة المراحل"
+				_description.text += "\nاكتملت الحملة الرئيسية. يمكنك فتح المراحل الخاصة من القائمة."
+			elif GameManager.current_level < GameManager.MAX_LEVELS:
+				_primary_button.text = "العودة إلى قائمة المراحل"
+				_description.text += "\nهذه مرحلة خاصة مقفلة حتى فتحها."
 			else:
 				_primary_button.text = "اكتملت جميع المراحل"
 				_primary_button.disabled = true
@@ -312,5 +321,8 @@ func _on_primary_pressed() -> void:
 		GameManager.State.DYING:
 			retry_requested.emit()
 		GameManager.State.COMPLETED:
-			if GameManager.current_level < GameManager.MAX_LEVELS:
+			if GameManager.is_level_unlocked(GameManager.current_level + 1):
 				next_level_requested.emit()
+			else:
+				get_tree().paused = false
+				get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
