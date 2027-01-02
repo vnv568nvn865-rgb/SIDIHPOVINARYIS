@@ -6,8 +6,18 @@ extends Node3D
 @onready var level_manager: LevelManager = $LevelManager
 @onready var lifecycle_ui: LifecycleUI = $LifecycleUI
 var _death_reported := false
+var _forest_ready := false
 
 func _ready() -> void:
+	var forest := get_node_or_null("ForestStageVisuals")
+	if forest == null or not forest.has_signal("preparation_finished"):
+		lifecycle_ui.show_preparation_error("تعذر بدء تجهيز الغابة. لم يتم تشغيل اللعب حفاظاً على سلامة المرحلة.")
+		GameManager.pause_game()
+		return
+	forest.preparation_finished.connect(_on_forest_preparation_finished)
+	GameManager.pause_game()
+	lifecycle_ui.show_preparation("نجهّز الغابة", "تحميل الأشجار والعشب والأرض والإضاءة قبل بدء اللعب...")
+	_watch_forest_timeout()
 	controls.movement_changed.connect(player.set_move_input)
 	controls.jump_pressed.connect(player.request_jump)
 	controls.crouch_toggled.connect(player.set_crouched)
@@ -18,6 +28,22 @@ func _ready() -> void:
 	lifecycle_ui.next_level_requested.connect(_on_next_level_requested)
 	if GameManager.checkpoint_active:
 		player.global_position = GameManager.checkpoint_position + Vector3(0, 0.2, 0)
+
+func _on_forest_preparation_finished(success: bool, details: String) -> void:
+	if _forest_ready:
+		return
+	_forest_ready = true
+	if success:
+		lifecycle_ui.finish_preparation()
+		GameManager.resume_game()
+	else:
+		lifecycle_ui.show_preparation_error("لم يكتمل تجهيز الغابة. " + details)
+
+func _watch_forest_timeout() -> void:
+	await get_tree().create_timer(120.0).timeout
+	if not _forest_ready:
+		_forest_ready = true
+		lifecycle_ui.show_preparation_error("استغرق تجهيز الغابة وقتاً أطول من المتوقع. لم نبدأ اللعب لتجنب دخول عالم ناقص.")
 
 func _physics_process(_delta: float) -> void:
 	if _death_reported or GameManager.state != GameManager.State.PLAYING: return
