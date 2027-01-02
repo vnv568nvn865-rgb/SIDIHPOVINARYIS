@@ -11,23 +11,18 @@ signal shield_changed(active: bool, remaining: float)
 @export var run_speed := 5.0
 @export var ground_acceleration := 18.0
 @export var ground_deceleration := 22.0
-# Slightly lower sensitivity for smoother, more measured camera turns.
 @export var look_sensitivity := 0.0045
 @export var jump_height := 1.0
 @export var double_jump_height := 2.0
 @export var double_tap_window := 0.30
-# Stronger gravity shortens airtime while the launch velocity preserves jump height.
 @export var gravity_scale := 2.0
-# Air steering is deliberately weaker than ground steering.
 @export var air_acceleration := 4.5
-# Low air drag preserves horizontal momentum after the player releases movement.
 @export var air_deceleration := 1.0
 @export_group("Health and Damage")
 @export var maximum_health := 100.0
 @export var damage_invulnerability_time := 3.0
 @export var shield_duration := 10.0
 @export var cherry_target_range := 25.0
-
 
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var camera: Camera3D = $CameraPivot/Camera3D
@@ -65,8 +60,6 @@ func apply_damage(amount: float, source: String = "unknown", bypass_post_hit_pro
 		return false
 	if not bypass_post_hit_protection:
 		_last_damage_time = now
-	# Continuous fire may bypass the damage lockout, but every accepted hit
-	# still refreshes the blue protection indicator for its full duration.
 	_protection_remaining = damage_invulnerability_time
 	protection_changed.emit(true, _protection_remaining)
 	var actual_damage := minf(amount, current_health)
@@ -77,37 +70,24 @@ func apply_damage(amount: float, source: String = "unknown", bypass_post_hit_pro
 		_defeat("health_depleted")
 	return true
 
-
 func activate_shield(duration: float = -1.0) -> void:
 	_shield_remaining = shield_duration if duration <= 0.0 else duration
 	shield_changed.emit(true, _shield_remaining)
 
-
 func is_shield_active() -> bool:
 	return _shield_remaining > 0.0
 
-
+# Developer build: cherries are unlimited. A shot always travels straight
+# along the camera's forward direction; the projectile itself finds the
+# first enemy intersecting that path, regardless of whether it is moving.
 func fire_cherry() -> bool:
 	if GameManager.state != GameManager.State.PLAYING:
 		return false
-	var nearest: EnemyController
-	var nearest_distance := cherry_target_range
-	for node in get_tree().get_nodes_in_group("enemies"):
-		if not node is EnemyController or not is_instance_valid(node):
-			continue
-		var enemy := node as EnemyController
-		if not enemy.visible or not enemy.monitoring:
-			continue
-		var distance := camera.global_position.distance_to(enemy.global_position)
-		if distance < nearest_distance and camera.global_transform.basis.z.dot(camera.global_position.direction_to(enemy.global_position)) < -0.35:
-			nearest = enemy
-			nearest_distance = distance
-	if nearest == null:
-		return false
 	var projectile := CherryProjectile.new()
-	projectile.global_position = camera.global_position - camera.global_transform.basis.z * 0.65
 	get_tree().current_scene.add_child(projectile)
-	projectile.set_target(nearest)
+	var forward := -camera.global_basis.z.normalized()
+	projectile.global_position = camera.global_position + forward * 0.65
+	projectile.set_direction(forward)
 	var visual := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
 	sphere.radius = 0.13
@@ -121,7 +101,6 @@ func fire_cherry() -> bool:
 	projectile.add_child(visual)
 	return true
 
-
 func _process(delta: float) -> void:
 	if _protection_remaining > 0.0:
 		_protection_remaining = maxf(0.0, _protection_remaining - delta)
@@ -131,7 +110,6 @@ func _process(delta: float) -> void:
 		_shield_remaining = maxf(0.0, _shield_remaining - delta)
 		if is_zero_approx(_shield_remaining):
 			shield_changed.emit(false, 0.0)
-
 
 func heal(amount: float) -> bool:
 	if amount <= 0.0 or current_health <= 0.0 or GameManager.state != GameManager.State.PLAYING:
@@ -143,18 +121,15 @@ func heal(amount: float) -> bool:
 	health_changed.emit(current_health, maximum_health)
 	return true
 
-
 func force_defeat(reason: String = "hazard") -> void:
 	if GameManager.state == GameManager.State.PLAYING:
 		_defeat(reason)
-
 
 func _defeat(reason: String) -> void:
 	move_input = Vector2.ZERO
 	velocity = Vector3.ZERO
 	player_defeated.emit(reason)
-	GameManager.mark_player_died()
-
+	GameManager.mark_player_died(reason)
 
 func set_move_input(value: Vector2) -> void:
 	move_input = value.limit_length(1.0)
@@ -179,7 +154,6 @@ func set_in_water(enabled: bool) -> void:
 	if enabled:
 		velocity.y = 0.0
 		_last_jump_time = -10.0
-
 
 func set_crouched(enabled: bool) -> void:
 	if crouched == enabled:
@@ -221,23 +195,18 @@ func _physics_process(delta: float) -> void:
 	var direction := camera_pivot.global_basis * local_direction
 	direction.y = 0.0
 	direction = direction.normalized() if direction.length_squared() > 0.0025 else Vector3.ZERO
-
 	var speed := walk_speed if strength <= 0.55 else run_speed
 	if crouched:
 		speed = walk_speed * 0.5
 	var target := direction * speed * strength
-
 	if is_on_floor():
 		var rate := ground_acceleration if direction != Vector3.ZERO else ground_deceleration
 		velocity.x = move_toward(velocity.x, target.x, rate * delta)
 		velocity.z = move_toward(velocity.z, target.z, rate * delta)
 	else:
-		# In the air, steer gently. Releasing the joystick applies only light drag,
-		# so the player continues along the jump's existing horizontal trajectory.
 		var air_rate := air_acceleration if direction != Vector3.ZERO else air_deceleration
 		velocity.x = move_toward(velocity.x, target.x, air_rate * delta)
 		velocity.z = move_toward(velocity.z, target.z, air_rate * delta)
-
 	if not is_on_floor():
 		velocity.y -= _gravity * gravity_scale * delta
 	elif velocity.y < 0.0:
