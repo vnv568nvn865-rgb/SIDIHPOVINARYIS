@@ -47,7 +47,7 @@ func _process(_delta: float) -> void:
 func _preload_stage() -> void:
 	var status := ResourceLoader.load_threaded_get_status(STAGE_SCENE_PATH)
 	if status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
-		var error := ResourceLoader.load_threaded_request(STAGE_SCENE_PATH, "PackedScene", true)
+		var error := ResourceLoader.load_threaded_request(STAGE_SCENE_PATH, "PackedScene", false)
 		if error != OK:
 			push_warning("Could not start threaded stage preload: %s" % error)
 			_menu_loading_label.text = "تعذر بدء تجهيز المرحلة"
