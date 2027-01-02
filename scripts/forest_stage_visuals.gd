@@ -2,12 +2,19 @@ extends Node3D
 
 signal preparation_finished(success: bool, details: String)
 
-const TREE_IMPOSTOR_PATH := "res://assets/forest/impostor_tree.svg"
+const TREE_IMPOSTOR_PATHS := [
+	"res://assets/forest/tree_broadleaf.svg",
+	"res://assets/forest/tree_conifer.svg",
+	"res://assets/forest/tree_willow.svg"
+]
 const GRASS_IMPOSTOR_PATH := "res://assets/forest/impostor_grass.svg"
+const CANOPY_TEXTURE_PATH := "res://assets/forest/canopy_detail.svg"
+const GROUND_TEXTURE_PATH := "res://assets/forest/ground_detail.svg"
 
 var rng := RandomNumberGenerator.new()
-var tree_impostor: Texture2D
+var tree_impostors: Array[Texture2D] = []
 var grass_impostor: Texture2D
+var canopy_texture: Texture2D
 const CHUNK_COUNT := 10
 const CHUNK_START_Z := 47.0
 const CHUNK_LENGTH := 35.4
@@ -28,7 +35,7 @@ func _prepare_forest() -> void:
 	await _load_models_incrementally()
 	_log_prep_phase("asset_load", prep_started)
 	await get_tree().process_frame
-	if tree_impostor == null or grass_impostor == null:
+	if tree_impostors.size() != TREE_IMPOSTOR_PATHS.size() or grass_impostor == null or canopy_texture == null:
 		var reason := "Forest impostor textures did not load."
 		push_error(reason)
 		preparation_finished.emit(false, reason)
@@ -55,6 +62,7 @@ func _prepare_forest() -> void:
 	_update_near_tree_shadows()
 	await get_tree().process_frame
 	_hide_placeholder_art()
+	_style_breakable_barrier()
 	set_process(true)
 	_log_prep_phase("complete", prep_started)
 	print("[FOREST_READY] Environment preparation completed. static_memory=%d video_memory=%d" % [Performance.get_monitor(Performance.MEMORY_STATIC), Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)])
@@ -100,8 +108,12 @@ func _update_near_tree_shadows() -> void:
 		batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if near_player else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _load_models_incrementally() -> void:
-	tree_impostor = load(TREE_IMPOSTOR_PATH) as Texture2D
+	tree_impostors.clear()
+	for path in TREE_IMPOSTOR_PATHS:
+		tree_impostors.append(load(path) as Texture2D)
+		await get_tree().process_frame
 	grass_impostor = load(GRASS_IMPOSTOR_PATH) as Texture2D
+	canopy_texture = load(CANOPY_TEXTURE_PATH) as Texture2D
 	await get_tree().process_frame
 
 func _hide_placeholder_art() -> void:
@@ -177,38 +189,134 @@ func _make_impostor_material(texture: Texture2D) -> StandardMaterial3D:
 	material.albedo_texture = texture
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	material.alpha_scissor_threshold = 0.18
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	return material
 
+func _make_cross_tree_mesh(width: float, height: float) -> ArrayMesh:
+	var half := width * 0.5
+	var vertices := PackedVector3Array([
+		Vector3(-half, 0, 0), Vector3(half, 0, 0), Vector3(half, height, 0), Vector3(-half, height, 0),
+		Vector3(0, 0, -half), Vector3(0, 0, half), Vector3(0, height, half), Vector3(0, height, -half)
+	])
+	var uvs := PackedVector2Array([
+		Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0),
+		Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)
+	])
+	var indices := PackedInt32Array([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7])
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
 func _build_tree_layers() -> void:
-	# Each complete tree is a pre-rendered image on one camera-facing quad:
-	# two triangles instead of thousands of branch/leaf triangles.
-	var quad := QuadMesh.new()
-	quad.size = Vector2(5.4, 8.8)
-	var material := _make_impostor_material(tree_impostor)
+	var tree_mesh := _make_cross_tree_mesh(5.4, 8.8)
 	var groups: Array = []
-	for _chunk in range(CHUNK_COUNT):
+	var materials: Array[StandardMaterial3D] = []
+	for variant in range(tree_impostors.size()):
 		groups.append([])
+		materials.append(_make_impostor_material(tree_impostors[variant]))
+		for _chunk in range(CHUNK_COUNT):
+			groups[variant].append([])
 	for row in range(43):
-		var z0 := 37.0 - float(row) * 8.1
+		var z0 := 37.0 - float(row) * 8.1 + rng.randf_range(-2.1, 2.1)
 		for side_index in range(2):
 			var side := -1.0 if side_index == 0 else 1.0
-			for depth in range(3):
-				var x: float = [4.65, 6.45, 8.55][depth]
-				var pos := Vector3(side * x, 4.55, z0 + rng.randf_range(-2.8, 2.8) + float(depth) * 2.2)
-				var scale_value := rng.randf_range(0.82, 1.18)
-				var yaw := rng.randf_range(-0.12, 0.12)
+			for depth in range(2):
+				var x: float = [4.65, 7.35][depth] + rng.randf_range(-0.55, 0.55)
+				var z := z0 + rng.randf_range(-3.4, 3.4) + float(depth) * 1.8
+				var pos := Vector3(side * x, 0.22, z)
+				var scale_value := rng.randf_range(0.72, 1.16)
+				var yaw := rng.randf_range(-0.22, 0.22)
 				var basis := Basis(Vector3.UP, yaw).scaled(Vector3(scale_value, scale_value, scale_value))
-				groups[_chunk_for_z(pos.z)].append(Transform3D(basis, pos))
-	for chunk in range(CHUNK_COUNT):
-		_batch("ForestTreeImpostors_C%02d" % chunk, quad, groups[chunk], false, material)
+				var variant := rng.randi_range(0, tree_impostors.size() - 1)
+				groups[variant][_chunk_for_z(pos.z)].append(Transform3D(basis, pos))
+	for variant in range(tree_impostors.size()):
+		for chunk in range(CHUNK_COUNT):
+			_batch("ForestTree_V%d_C%02d" % [variant, chunk], tree_mesh, groups[variant][chunk], false, materials[variant])
 
 func _build_canopy() -> void:
-	# Canopy is already part of each tree impostor texture; no duplicate meshes.
-	pass
+	const ARC_SEGMENTS := 18
+	const LENGTH_SEGMENTS := 64
+	const RADIUS_X := 10.5
+	const RADIUS_Y := 9.6
+	const Z_START := 55.0
+	const Z_END := -355.0
+	var vertices := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var indices := PackedInt32Array()
+	for zi in range(LENGTH_SEGMENTS + 1):
+		var t := float(zi) / float(LENGTH_SEGMENTS)
+		var z := lerpf(Z_START, Z_END, t)
+		for ai in range(ARC_SEGMENTS + 1):
+			var a := float(ai) / float(ARC_SEGMENTS)
+			var angle := PI * a
+			vertices.append(Vector3(cos(angle) * RADIUS_X, 0.28 + sin(angle) * RADIUS_Y, z))
+			uvs.append(Vector2(a * 2.0, t * 36.0))
+	for zi in range(LENGTH_SEGMENTS):
+		for ai in range(ARC_SEGMENTS):
+			var p := zi * (ARC_SEGMENTS + 1) + ai
+			var q := p + ARC_SEGMENTS + 1
+			indices.append_array(PackedInt32Array([p, q, p + 1, p + 1, q, q + 1]))
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var shell := ArrayMesh.new()
+	shell.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var roof := MeshInstance3D.new()
+	roof.name = "ClosedForestCanopyShell"
+	roof.mesh = shell
+	var material := StandardMaterial3D.new()
+	material.albedo_texture = canopy_texture
+	material.albedo_color = Color(0.78, 0.88, 0.66)
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	material.roughness = 1.0
+	roof.material_override = material
+	roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	roof.gi_mode = GeometryInstance3D.GI_MODE_STATIC
+	add_child(roof)
+
+func _style_breakable_barrier() -> void:
+	var wall_mesh := get_parent().get_node_or_null("CherryBreakableWall/Mesh") as MeshInstance3D
+	if wall_mesh == null:
+		return
+	wall_mesh.mesh = null
+	var bark := StandardMaterial3D.new()
+	bark.albedo_color = Color(0.39, 0.22, 0.12)
+	bark.roughness = 0.96
+	var log := MeshInstance3D.new()
+	var log_shape := CylinderMesh.new()
+	log_shape.top_radius = 0.31
+	log_shape.bottom_radius = 0.39
+	log_shape.height = 3.15
+	log_shape.radial_segments = 8
+	log.mesh = log_shape
+	log.rotation_degrees.z = 90.0
+	log.material_override = bark
+	wall_mesh.add_child(log)
+	for i in range(3):
+		var branch := MeshInstance3D.new()
+		var branch_shape := CylinderMesh.new()
+		branch_shape.top_radius = 0.08
+		branch_shape.bottom_radius = 0.15
+		branch_shape.height = 0.95
+		branch_shape.radial_segments = 6
+		branch.mesh = branch_shape
+		branch.position = Vector3(-0.7 + float(i) * 0.68, 0.42, 0.0)
+		branch.rotation_degrees = Vector3(0, 0, -35.0 if i % 2 == 0 else 35.0)
+		branch.material_override = bark
+		wall_mesh.add_child(branch)
+
 
 func _build_grass() -> void:
 	# Sparse, small grass cards replace hundreds of full 3D grass meshes.
@@ -218,7 +326,7 @@ func _build_grass() -> void:
 	var groups: Array = []
 	for _chunk in range(CHUNK_COUNT):
 		groups.append([])
-	for i in range(220):
+	for i in range(120):
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var x := rng.randf_range(2.25, 8.4)
 		var pos := Vector3(side * x, 0.48, rng.randf_range(-306.0, 42.0))
@@ -233,13 +341,14 @@ func _build_roots() -> void:
 	mesh.top_radius = 0.035
 	mesh.bottom_radius = 0.15
 	mesh.height = 1.0
+	mesh.radial_segments = 5
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.22, 0.12, 0.065)
 	mat.roughness = 1.0
 	var groups: Array = []
 	for _chunk in range(CHUNK_COUNT):
 		groups.append([])
-	for i in range(190):
+	for i in range(64):
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var start := Vector3(side * rng.randf_range(4.15, 7.2), 0.24, rng.randf_range(-302.0, 38.0))
 		var direction := Vector3(-side * rng.randf_range(0.35, 1.25), 0.0, rng.randf_range(-1.15, 1.15))
@@ -250,8 +359,8 @@ func _build_roots() -> void:
 
 func _make_rock_mesh() -> Mesh:
 	var source := SphereMesh.new()
-	source.radial_segments = 12
-	source.rings = 7
+	source.radial_segments = 6
+	source.rings = 3
 	var arrays := source.get_mesh_arrays()
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
@@ -274,7 +383,7 @@ func _build_rocks() -> void:
 	var groups: Array = []
 	for _chunk in range(CHUNK_COUNT):
 		groups.append([])
-	for i in range(145):
+	for i in range(60):
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var scale_value := rng.randf_range(0.38, 1.25)
 		var pos := Vector3(side * rng.randf_range(3.8, 8.4), 0.26, rng.randf_range(-304.0, 40.0))
@@ -284,8 +393,8 @@ func _build_rocks() -> void:
 		_batch("IrregularForestStones_C%02d" % chunk, rock, groups[chunk], false, mat)
 
 func _build_ground_chunk(z_start: float, z_end: float, chunk_index: int) -> void:
-	var xs := 44
-	var zs := 71
+	var xs := 8
+	var zs := 14
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var uvs := PackedVector2Array()
@@ -321,6 +430,7 @@ func _build_ground_chunk(z_start: float, z_end: float, chunk_index: int) -> void
 	ground.mesh = mesh
 	var ground_material := ShaderMaterial.new()
 	ground_material.shader = load("res://assets/forest/forest_ground.gdshader") as Shader
+	ground_material.set_shader_parameter("ground_texture", load(GROUND_TEXTURE_PATH))
 	ground.material_override = ground_material
 	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ground.gi_mode = GeometryInstance3D.GI_MODE_STATIC
