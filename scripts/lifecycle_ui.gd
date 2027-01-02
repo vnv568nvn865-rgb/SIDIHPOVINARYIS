@@ -207,6 +207,8 @@ func _death_description(reason: String) -> String:
 			return "دخلت منطقة نار قاتلة لا يوجد لها مخرج."
 		"carnivorous_plant":
 			return "أمسك بك النبات المفترس."
+		"abyss":
+			return "سقطت في الهاوية."
 		"fall":
 			return "سقطت خارج حدود الطريق."
 		"health_depleted":
