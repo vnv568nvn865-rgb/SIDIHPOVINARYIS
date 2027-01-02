@@ -1,0 +1,760 @@
+[gd_scene load_steps=14 format=3]
+
+[sub_resource type="CylinderMesh" id="TrunkMesh"]
+top_radius = 0.18
+bottom_radius = 0.30
+height = 5.8
+
+[sub_resource type="SphereMesh" id="CrownMesh"]
+radius = 1.45
+height = 3.2
+
+[sub_resource type="SphereMesh" id="BushMesh"]
+radius = 0.68
+height = 1.0
+
+[sub_resource type="SphereMesh" id="CloudMesh"]
+radius = 1.0
+height = 1.0
+
+[sub_resource type="SphereMesh" id="StoneMesh"]
+radius = 0.28
+height = 0.35
+
+[sub_resource type="StandardMaterial3D" id="TrunkMaterial"]
+albedo_color = Color(0.25, 0.12, 0.055, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="CrownMaterial"]
+albedo_color = Color(0.10, 0.34, 0.09, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="BushMaterial"]
+albedo_color = Color(0.13, 0.34, 0.09, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="CloudMaterial"]
+albedo_color = Color(0.92, 0.97, 1.0, 1)
+shading_mode = 0
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StoneMaterial"]
+albedo_color = Color(0.31, 0.34, 0.25, 1)
+roughness = 1.0
+
+[sub_resource type="ProceduralSkyMaterial" id="ForestSkyMaterial"]
+sky_top_color = Color(0.18, 0.43, 0.68, 1)
+sky_horizon_color = Color(0.72, 0.84, 0.88, 1)
+ground_bottom_color = Color(0.16, 0.25, 0.16, 1)
+ground_horizon_color = Color(0.48, 0.59, 0.42, 1)
+
+[sub_resource type="Sky" id="ForestSky"]
+sky_material = SubResource("ForestSkyMaterial")
+
+[sub_resource type="Environment" id="ForestEnvironment"]
+background_mode = 2
+sky = SubResource("ForestSky")
+ambient_light_source = 3
+ambient_light_energy = 0.85
+reflected_light_source = 2
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.5
+glow_strength = 0.8
+glow_bloom = 0.1
+fog_enabled = false
+
+[node name="ForestStageEnvironment" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("ForestEnvironment")
+
+[node name="ForestTrees" type="Node3D" parent="."]
+[node name="Trunk01" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("TrunkMesh")
+material_override = SubResource("TrunkMaterial")
+position = Vector3(-3.05, 2.9, 30.00)
+[node name="Crown01" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(-3.05, 5.6, 30.00)
+[node name="CrownSide01" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(-3.75, 4.9, 29.55)
+scale = Vector3(0.72, 0.78, 0.72)
+[node name="Trunk02" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("TrunkMesh")
+material_override = SubResource("TrunkMaterial")
+position = Vector3(3.05, 2.9, 30.00)
+[node name="Crown02" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(3.05, 5.6, 30.00)
+[node name="CrownSide02" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(3.75, 4.9, 29.55)
+scale = Vector3(0.72, 0.78, 0.72)
+[node name="Trunk03" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("TrunkMesh")
+material_override = SubResource("TrunkMaterial")
+position = Vector3(-3.05, 2.9, 5.00)
+[node name="Crown03" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(-3.05, 5.6, 5.00)
+[node name="CrownSide03" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(-3.75, 4.9, 4.55)
+scale = Vector3(0.72, 0.78, 0.72)
+[node name="Trunk04" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("TrunkMesh")
+material_override = SubResource("TrunkMaterial")
+position = Vector3(3.05, 2.9, 5.00)
+[node name="Crown04" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(3.05, 5.6, 5.00)
+[node name="CrownSide04" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(3.75, 4.9, 4.55)
+scale = Vector3(0.72, 0.78, 0.72)
+[node name="Trunk05" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("TrunkMesh")
+material_override = SubResource("TrunkMaterial")
+position = Vector3(-3.05, 2.9, -20.00)
+[node name="Crown05" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(-3.05, 5.6, -20.00)
+[node name="CrownSide05" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(-3.75, 4.9, -20.45)
+scale = Vector3(0.72, 0.78, 0.72)
+[node name="Trunk06" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("TrunkMesh")
+material_override = SubResource("TrunkMaterial")
+position = Vector3(3.05, 2.9, -20.00)
+[node name="Crown06" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(3.05, 5.6, -20.00)
+[node name="CrownSide06" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(3.75, 4.9, -20.45)
+scale = Vector3(0.72, 0.78, 0.72)
+[node name="Trunk07" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("TrunkMesh")
+material_override = SubResource("TrunkMaterial")
+position = Vector3(-3.05, 2.9, -45.00)
+[node name="Crown07" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(-3.05, 5.6, -45.00)
+[node name="CrownSide07" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(-3.75, 4.9, -45.45)
+scale = Vector3(0.72, 0.78, 0.72)
+[node name="Trunk08" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("TrunkMesh")
+material_override = SubResource("TrunkMaterial")
+position = Vector3(3.05, 2.9, -45.00)
+[node name="Crown08" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(3.05, 5.6, -45.00)
+[node name="CrownSide08" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(3.75, 4.9, -45.45)
+scale = Vector3(0.72, 0.78, 0.72)
+[node name="Trunk09" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("TrunkMesh")
+material_override = SubResource("TrunkMaterial")
+position = Vector3(-3.05, 2.9, -70.00)
+[node name="Crown09" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(-3.05, 5.6, -70.00)
+[node name="CrownSide09" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(-3.75, 4.9, -70.45)
+scale = Vector3(0.72, 0.78, 0.72)
+[node name="Trunk10" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("TrunkMesh")
+material_override = SubResource("TrunkMaterial")
+position = Vector3(3.05, 2.9, -70.00)
+[node name="Crown10" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(3.05, 5.6, -70.00)
+[node name="CrownSide10" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(3.75, 4.9, -70.45)
+scale = Vector3(0.72, 0.78, 0.72)
+[node name="Trunk11" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("TrunkMesh")
+material_override = SubResource("TrunkMaterial")
+position = Vector3(-3.05, 2.9, -95.00)
+[node name="Crown11" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(-3.05, 5.6, -95.00)
+[node name="CrownSide11" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(-3.75, 4.9, -95.45)
+scale = Vector3(0.72, 0.78, 0.72)
+[node name="Trunk12" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("TrunkMesh")
+material_override = SubResource("TrunkMaterial")
+position = Vector3(3.05, 2.9, -95.00)
+[node name="Crown12" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(3.05, 5.6, -95.00)
+[node name="CrownSide12" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(3.75, 4.9, -95.45)
+scale = Vector3(0.72, 0.78, 0.72)
+[node name="Trunk13" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("TrunkMesh")
+material_override = SubResource("TrunkMaterial")
+position = Vector3(-3.05, 2.9, -120.00)
+[node name="Crown13" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(-3.05, 5.6, -120.00)
+[node name="CrownSide13" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(-3.75, 4.9, -120.45)
+scale = Vector3(0.72, 0.78, 0.72)
+[node name="Trunk14" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("TrunkMesh")
+material_override = SubResource("TrunkMaterial")
+position = Vector3(3.05, 2.9, -120.00)
+[node name="Crown14" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(3.05, 5.6, -120.00)
+[node name="CrownSide14" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(3.75, 4.9, -120.45)
+scale = Vector3(0.72, 0.78, 0.72)
+[node name="Trunk15" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("TrunkMesh")
+material_override = SubResource("TrunkMaterial")
+position = Vector3(-3.05, 2.9, -145.00)
+[node name="Crown15" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(-3.05, 5.6, -145.00)
+[node name="CrownSide15" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(-3.75, 4.9, -145.45)
+scale = Vector3(0.72, 0.78, 0.72)
+[node name="Trunk16" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("TrunkMesh")
+material_override = SubResource("TrunkMaterial")
+position = Vector3(3.05, 2.9, -145.00)
+[node name="Crown16" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(3.05, 5.6, -145.00)
+[node name="CrownSide16" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(3.75, 4.9, -145.45)
+scale = Vector3(0.72, 0.78, 0.72)
+[node name="Trunk17" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("TrunkMesh")
+material_override = SubResource("TrunkMaterial")
+position = Vector3(-3.05, 2.9, -170.00)
+[node name="Crown17" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(-3.05, 5.6, -170.00)
+[node name="CrownSide17" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(-3.75, 4.9, -170.45)
+scale = Vector3(0.72, 0.78, 0.72)
+[node name="Trunk18" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("TrunkMesh")
+material_override = SubResource("TrunkMaterial")
+position = Vector3(3.05, 2.9, -170.00)
+[node name="Crown18" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(3.05, 5.6, -170.00)
+[node name="CrownSide18" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(3.75, 4.9, -170.45)
+scale = Vector3(0.72, 0.78, 0.72)
+[node name="Trunk19" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("TrunkMesh")
+material_override = SubResource("TrunkMaterial")
+position = Vector3(-3.05, 2.9, -195.00)
+[node name="Crown19" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(-3.05, 5.6, -195.00)
+[node name="CrownSide19" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(-3.75, 4.9, -195.45)
+scale = Vector3(0.72, 0.78, 0.72)
+[node name="Trunk20" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("TrunkMesh")
+material_override = SubResource("TrunkMaterial")
+position = Vector3(3.05, 2.9, -195.00)
+[node name="Crown20" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(3.05, 5.6, -195.00)
+[node name="CrownSide20" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(3.75, 4.9, -195.45)
+scale = Vector3(0.72, 0.78, 0.72)
+[node name="Trunk21" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("TrunkMesh")
+material_override = SubResource("TrunkMaterial")
+position = Vector3(-3.05, 2.9, -220.00)
+[node name="Crown21" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(-3.05, 5.6, -220.00)
+[node name="CrownSide21" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(-3.75, 4.9, -220.45)
+scale = Vector3(0.72, 0.78, 0.72)
+[node name="Trunk22" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("TrunkMesh")
+material_override = SubResource("TrunkMaterial")
+position = Vector3(3.05, 2.9, -220.00)
+[node name="Crown22" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(3.05, 5.6, -220.00)
+[node name="CrownSide22" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(3.75, 4.9, -220.45)
+scale = Vector3(0.72, 0.78, 0.72)
+[node name="Trunk23" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("TrunkMesh")
+material_override = SubResource("TrunkMaterial")
+position = Vector3(-3.05, 2.9, -245.00)
+[node name="Crown23" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(-3.05, 5.6, -245.00)
+[node name="CrownSide23" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(-3.75, 4.9, -245.45)
+scale = Vector3(0.72, 0.78, 0.72)
+[node name="Trunk24" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("TrunkMesh")
+material_override = SubResource("TrunkMaterial")
+position = Vector3(3.05, 2.9, -245.00)
+[node name="Crown24" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(3.05, 5.6, -245.00)
+[node name="CrownSide24" type="MeshInstance3D" parent="ForestTrees"]
+mesh = SubResource("CrownMesh")
+material_override = SubResource("CrownMaterial")
+position = Vector3(3.75, 4.9, -245.45)
+scale = Vector3(0.72, 0.78, 0.72)
+
+[node name="ForestBushes" type="Node3D" parent="."]
+[node name="Bush01" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(-3.55, 0.42, 25.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush02" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(3.55, 0.42, 25.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush03" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(-3.55, 0.42, 5.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush04" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(3.55, 0.42, 5.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush05" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(-3.55, 0.42, -15.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush06" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(3.55, 0.42, -15.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush07" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(-3.55, 0.42, -35.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush08" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(3.55, 0.42, -35.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush09" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(-3.55, 0.42, -55.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush10" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(3.55, 0.42, -55.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush11" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(-3.55, 0.42, -75.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush12" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(3.55, 0.42, -75.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush13" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(-3.55, 0.42, -95.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush14" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(3.55, 0.42, -95.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush15" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(-3.55, 0.42, -115.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush16" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(3.55, 0.42, -115.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush17" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(-3.55, 0.42, -135.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush18" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(3.55, 0.42, -135.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush19" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(-3.55, 0.42, -155.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush20" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(3.55, 0.42, -155.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush21" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(-3.55, 0.42, -175.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush22" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(3.55, 0.42, -175.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush23" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(-3.55, 0.42, -195.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush24" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(3.55, 0.42, -195.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush25" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(-3.55, 0.42, -215.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush26" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(3.55, 0.42, -215.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush27" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(-3.55, 0.42, -235.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush28" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(3.55, 0.42, -235.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush29" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(-3.55, 0.42, -255.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush30" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(3.55, 0.42, -255.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush31" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(-3.55, 0.42, -275.00)
+scale = Vector3(1.0, 0.8, 1.15)
+[node name="Bush32" type="MeshInstance3D" parent="ForestBushes"]
+mesh = SubResource("BushMesh")
+material_override = SubResource("BushMaterial")
+position = Vector3(3.55, 0.42, -275.00)
+scale = Vector3(1.0, 0.8, 1.15)
+
+[node name="CanopyClouds" type="Node3D" parent="."]
+[node name="Cloud01" type="MeshInstance3D" parent="CanopyClouds"]
+mesh = SubResource("CloudMesh")
+material_override = SubResource("CloudMaterial")
+position = Vector3(-2.70, 7.20, 18.00)
+scale = Vector3(1.65, 0.42, 1.0)
+[node name="Cloud02" type="MeshInstance3D" parent="CanopyClouds"]
+mesh = SubResource("CloudMesh")
+material_override = SubResource("CloudMaterial")
+position = Vector3(-1.70, 7.38, 18.00)
+scale = Vector3(1.65, 0.42, 1.0)
+[node name="Cloud03" type="MeshInstance3D" parent="CanopyClouds"]
+mesh = SubResource("CloudMesh")
+material_override = SubResource("CloudMaterial")
+position = Vector3(-0.70, 7.20, 18.00)
+scale = Vector3(1.65, 0.42, 1.0)
+[node name="Cloud04" type="MeshInstance3D" parent="CanopyClouds"]
+mesh = SubResource("CloudMesh")
+material_override = SubResource("CloudMaterial")
+position = Vector3(0.70, 7.20, 18.00)
+scale = Vector3(1.65, 0.42, 1.0)
+[node name="Cloud05" type="MeshInstance3D" parent="CanopyClouds"]
+mesh = SubResource("CloudMesh")
+material_override = SubResource("CloudMaterial")
+position = Vector3(1.70, 7.38, 18.00)
+scale = Vector3(1.65, 0.42, 1.0)
+[node name="Cloud06" type="MeshInstance3D" parent="CanopyClouds"]
+mesh = SubResource("CloudMesh")
+material_override = SubResource("CloudMaterial")
+position = Vector3(2.70, 7.20, 18.00)
+scale = Vector3(1.65, 0.42, 1.0)
+[node name="Cloud07" type="MeshInstance3D" parent="CanopyClouds"]
+mesh = SubResource("CloudMesh")
+material_override = SubResource("CloudMaterial")
+position = Vector3(-2.70, 7.20, -72.00)
+scale = Vector3(1.65, 0.42, 1.0)
+[node name="Cloud08" type="MeshInstance3D" parent="CanopyClouds"]
+mesh = SubResource("CloudMesh")
+material_override = SubResource("CloudMaterial")
+position = Vector3(-1.70, 7.38, -72.00)
+scale = Vector3(1.65, 0.42, 1.0)
+[node name="Cloud09" type="MeshInstance3D" parent="CanopyClouds"]
+mesh = SubResource("CloudMesh")
+material_override = SubResource("CloudMaterial")
+position = Vector3(-0.70, 7.20, -72.00)
+scale = Vector3(1.65, 0.42, 1.0)
+[node name="Cloud10" type="MeshInstance3D" parent="CanopyClouds"]
+mesh = SubResource("CloudMesh")
+material_override = SubResource("CloudMaterial")
+position = Vector3(0.70, 7.20, -72.00)
+scale = Vector3(1.65, 0.42, 1.0)
+[node name="Cloud11" type="MeshInstance3D" parent="CanopyClouds"]
+mesh = SubResource("CloudMesh")
+material_override = SubResource("CloudMaterial")
+position = Vector3(1.70, 7.38, -72.00)
+scale = Vector3(1.65, 0.42, 1.0)
+[node name="Cloud12" type="MeshInstance3D" parent="CanopyClouds"]
+mesh = SubResource("CloudMesh")
+material_override = SubResource("CloudMaterial")
+position = Vector3(2.70, 7.20, -72.00)
+scale = Vector3(1.65, 0.42, 1.0)
+[node name="Cloud13" type="MeshInstance3D" parent="CanopyClouds"]
+mesh = SubResource("CloudMesh")
+material_override = SubResource("CloudMaterial")
+position = Vector3(-2.70, 7.20, -162.00)
+scale = Vector3(1.65, 0.42, 1.0)
+[node name="Cloud14" type="MeshInstance3D" parent="CanopyClouds"]
+mesh = SubResource("CloudMesh")
+material_override = SubResource("CloudMaterial")
+position = Vector3(-1.70, 7.38, -162.00)
+scale = Vector3(1.65, 0.42, 1.0)
+[node name="Cloud15" type="MeshInstance3D" parent="CanopyClouds"]
+mesh = SubResource("CloudMesh")
+material_override = SubResource("CloudMaterial")
+position = Vector3(-0.70, 7.20, -162.00)
+scale = Vector3(1.65, 0.42, 1.0)
+[node name="Cloud16" type="MeshInstance3D" parent="CanopyClouds"]
+mesh = SubResource("CloudMesh")
+material_override = SubResource("CloudMaterial")
+position = Vector3(0.70, 7.20, -162.00)
+scale = Vector3(1.65, 0.42, 1.0)
+[node name="Cloud17" type="MeshInstance3D" parent="CanopyClouds"]
+mesh = SubResource("CloudMesh")
+material_override = SubResource("CloudMaterial")
+position = Vector3(1.70, 7.38, -162.00)
+scale = Vector3(1.65, 0.42, 1.0)
+[node name="Cloud18" type="MeshInstance3D" parent="CanopyClouds"]
+mesh = SubResource("CloudMesh")
+material_override = SubResource("CloudMaterial")
+position = Vector3(2.70, 7.20, -162.00)
+scale = Vector3(1.65, 0.42, 1.0)
+
+[node name="ForestGroundDetails" type="Node3D" parent="."]
+[node name="Stone01" type="MeshInstance3D" parent="ForestGroundDetails"]
+mesh = SubResource("StoneMesh")
+material_override = SubResource("StoneMaterial")
+position = Vector3(-3.00, 0.12, 28.00)
+scale = Vector3(1.2, 0.6, 1.1)
+[node name="Stone02" type="MeshInstance3D" parent="ForestGroundDetails"]
+mesh = SubResource("StoneMesh")
+material_override = SubResource("StoneMaterial")
+position = Vector3(3.00, 0.12, 28.00)
+scale = Vector3(1.2, 0.6, 1.1)
+[node name="Stone03" type="MeshInstance3D" parent="ForestGroundDetails"]
+mesh = SubResource("StoneMesh")
+material_override = SubResource("StoneMaterial")
+position = Vector3(-3.18, 0.12, 13.50)
+scale = Vector3(1.2, 0.6, 1.1)
+[node name="Stone04" type="MeshInstance3D" parent="ForestGroundDetails"]
+mesh = SubResource("StoneMesh")
+material_override = SubResource("StoneMaterial")
+position = Vector3(3.18, 0.12, 13.50)
+scale = Vector3(1.2, 0.6, 1.1)
+[node name="Stone05" type="MeshInstance3D" parent="ForestGroundDetails"]
+mesh = SubResource("StoneMesh")
+material_override = SubResource("StoneMaterial")
+position = Vector3(-3.36, 0.12, -1.00)
+scale = Vector3(1.2, 0.6, 1.1)
+[node name="Stone06" type="MeshInstance3D" parent="ForestGroundDetails"]
+mesh = SubResource("StoneMesh")
+material_override = SubResource("StoneMaterial")
+position = Vector3(3.36, 0.12, -1.00)
+scale = Vector3(1.2, 0.6, 1.1)
+[node name="Stone07" type="MeshInstance3D" parent="ForestGroundDetails"]
+mesh = SubResource("StoneMesh")
+material_override = SubResource("StoneMaterial")
+position = Vector3(-3.00, 0.12, -15.50)
+scale = Vector3(1.2, 0.6, 1.1)
+[node name="Stone08" type="MeshInstance3D" parent="ForestGroundDetails"]
+mesh = SubResource("StoneMesh")
+material_override = SubResource("StoneMaterial")
+position = Vector3(3.00, 0.12, -15.50)
+scale = Vector3(1.2, 0.6, 1.1)
+[node name="Stone09" type="MeshInstance3D" parent="ForestGroundDetails"]
+mesh = SubResource("StoneMesh")
+material_override = SubResource("StoneMaterial")
+position = Vector3(-3.18, 0.12, -30.00)
+scale = Vector3(1.2, 0.6, 1.1)
+[node name="Stone10" type="MeshInstance3D" parent="ForestGroundDetails"]
+mesh = SubResource("StoneMesh")
+material_override = SubResource("StoneMaterial")
+position = Vector3(3.18, 0.12, -30.00)
+scale = Vector3(1.2, 0.6, 1.1)
+[node name="Stone11" type="MeshInstance3D" parent="ForestGroundDetails"]
+mesh = SubResource("StoneMesh")
+material_override = SubResource("StoneMaterial")
+position = Vector3(-3.36, 0.12, -44.50)
+scale = Vector3(1.2, 0.6, 1.1)
+[node name="Stone12" type="MeshInstance3D" parent="ForestGroundDetails"]
+mesh = SubResource("StoneMesh")
+material_override = SubResource("StoneMaterial")
+position = Vector3(3.36, 0.12, -44.50)
+scale = Vector3(1.2, 0.6, 1.1)
+[node name="Stone13" type="MeshInstance3D" parent="ForestGroundDetails"]
+mesh = SubResource("StoneMesh")
+material_override = SubResource("StoneMaterial")
+position = Vector3(-3.00, 0.12, -59.00)
+scale = Vector3(1.2, 0.6, 1.1)
+[node name="Stone14" type="MeshInstance3D" parent="ForestGroundDetails"]
+mesh = SubResource("StoneMesh")
+material_override = SubResource("StoneMaterial")
+position = Vector3(3.00, 0.12, -59.00)
+scale = Vector3(1.2, 0.6, 1.1)
+[node name="Stone15" type="MeshInstance3D" parent="ForestGroundDetails"]
+mesh = SubResource("StoneMesh")
+material_override = SubResource("StoneMaterial")
+position = Vector3(-3.18, 0.12, -73.50)
+scale = Vector3(1.2, 0.6, 1.1)
+[node name="Stone16" type="MeshInstance3D" parent="ForestGroundDetails"]
+mesh = SubResource("StoneMesh")
+material_override = SubResource("StoneMaterial")
+position = Vector3(3.18, 0.12, -73.50)
+scale = Vector3(1.2, 0.6, 1.1)
+[node name="Stone17" type="MeshInstance3D" parent="ForestGroundDetails"]
+mesh = SubResource("StoneMesh")
+material_override = SubResource("StoneMaterial")
+position = Vector3(-3.36, 0.12, -88.00)
+scale = Vector3(1.2, 0.6, 1.1)
+[node name="Stone18" type="MeshInstance3D" parent="ForestGroundDetails"]
+mesh = SubResource("StoneMesh")
+material_override = SubResource("StoneMaterial")
+position = Vector3(3.36, 0.12, -88.00)
+scale = Vector3(1.2, 0.6, 1.1)
+[node name="Stone19" type="MeshInstance3D" parent="ForestGroundDetails"]
+mesh = SubResource("StoneMesh")
+material_override = SubResource("StoneMaterial")
+position = Vector3(-3.00, 0.12, -102.50)
+scale = Vector3(1.2, 0.6, 1.1)
+[node name="Stone20" type="MeshInstance3D" parent="ForestGroundDetails"]
+mesh = SubResource("StoneMesh")
+material_override = SubResource("StoneMaterial")
+position = Vector3(3.00, 0.12, -102.50)
+scale = Vector3(1.2, 0.6, 1.1)
+[node name="Stone21" type="MeshInstance3D" parent="ForestGroundDetails"]
+mesh = SubResource("StoneMesh")
+material_override = SubResource("StoneMaterial")
+position = Vector3(-3.18, 0.12, -117.00)
+scale = Vector3(1.2, 0.6, 1.1)
+[node name="Stone22" type="MeshInstance3D" parent="ForestGroundDetails"]
+mesh = SubResource("StoneMesh")
+material_override = SubResource("StoneMaterial")
+position = Vector3(3.18, 0.12, -117.00)
+scale = Vector3(1.2, 0.6, 1.1)
+[node name="Stone23" type="MeshInstance3D" parent="ForestGroundDetails"]
+mesh = SubResource("StoneMesh")
+material_override = SubResource("StoneMaterial")
+position = Vector3(-3.36, 0.12, -131.50)
+scale = Vector3(1.2, 0.6, 1.1)
+[node name="Stone24" type="MeshInstance3D" parent="ForestGroundDetails"]
+mesh = SubResource("StoneMesh")
+material_override = SubResource("StoneMaterial")
+position = Vector3(3.36, 0.12, -131.50)
+scale = Vector3(1.2, 0.6, 1.1)
