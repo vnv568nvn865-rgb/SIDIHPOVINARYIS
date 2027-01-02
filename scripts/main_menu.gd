@@ -7,32 +7,42 @@ var _loading_panel: PanelContainer
 var _loading_label: Label
 var _loading_detail: Label
 var _loading_bar: ProgressBar
+var _menu_loading_label: Label
+var _menu_loading_bar: ProgressBar
 var _stage_loading := false
 const STAGE_SCENE_PATH := "res://scenes/combat_test.tscn"
 
 func _ready() -> void:
 	_build()
 	_refresh()
-	# Begin loading the packed stage and its referenced resources while the menu is visible.
 	_preload_stage()
 
 func _process(_delta: float) -> void:
-	if not _stage_loading:
-		return
 	var progress: Array = []
 	var status := ResourceLoader.load_threaded_get_status(STAGE_SCENE_PATH, progress)
 	var amount := 0.0
 	if not progress.is_empty():
 		amount = clampf(float(progress[0]), 0.0, 1.0)
-	_loading_bar.value = amount * 100.0
-	_loading_detail.text = "جارٍ تجهيز موارد المرحلة... %d%%" % roundi(amount * 100.0)
-	if status == ResourceLoader.THREAD_LOAD_LOADED:
-		_enter_loaded_stage()
+
+	if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		_menu_loading_label.text = "جارٍ تجهيز المرحلة التجريبية... %d%%" % roundi(amount * 100.0)
+		_menu_loading_bar.value = amount * 100.0
+		if _stage_loading:
+			_loading_detail.text = "جارٍ تحميل موارد المرحلة... %d%%" % roundi(amount * 100.0)
+			_loading_bar.value = amount * 100.0
+	elif status == ResourceLoader.THREAD_LOAD_LOADED:
+		_menu_loading_label.text = "المرحلة التجريبية جاهزة"
+		_menu_loading_bar.value = 100.0
+		if _stage_loading:
+			_enter_loaded_stage()
 	elif status == ResourceLoader.THREAD_LOAD_FAILED or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
-		_stage_loading = false
-		_loading_label.text = "تعذر تحميل المرحلة"
-		_loading_detail.text = "تحقق من ملفات المرحلة ثم حاول مجدداً."
-		_loading_bar.value = 0.0
+		_menu_loading_label.text = "تعذر تجهيز المرحلة"
+		_menu_loading_bar.value = 0.0
+		if _stage_loading:
+			_stage_loading = false
+			_loading_label.text = "تعذر تحميل المرحلة"
+			_loading_detail.text = "تحقق من ملفات المرحلة ثم حاول مجدداً."
+			_loading_bar.value = 0.0
 
 func _preload_stage() -> void:
 	var status := ResourceLoader.load_threaded_get_status(STAGE_SCENE_PATH)
@@ -40,6 +50,7 @@ func _preload_stage() -> void:
 		var error := ResourceLoader.load_threaded_request(STAGE_SCENE_PATH, "PackedScene", true)
 		if error != OK:
 			push_warning("Could not start threaded stage preload: %s" % error)
+			_menu_loading_label.text = "تعذر بدء تجهيز المرحلة"
 
 func _build() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -91,14 +102,26 @@ func _build() -> void:
 	_add_button(_menu, "المتجر", _open_shop)
 	_add_button(_menu, "الإعدادات", _settings)
 
+	_menu_loading_label = Label.new()
+	_menu_loading_label.text = "جارٍ بدء تجهيز المرحلة التجريبية..."
+	_menu_loading_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_menu_loading_label.add_theme_font_size_override("font_size", 17)
+	layout.add_child(_menu_loading_label)
+	_menu_loading_bar = ProgressBar.new()
+	_menu_loading_bar.custom_minimum_size = Vector2(0, 16)
+	_menu_loading_bar.min_value = 0.0
+	_menu_loading_bar.max_value = 100.0
+	_menu_loading_bar.value = 0.0
+	layout.add_child(_menu_loading_bar)
+
 	_shop = VBoxContainer.new()
 	_shop.add_theme_constant_override("separation", 8)
 	_shop.visible = false
 	layout.add_child(_shop)
 	_add_button(_shop, "تحويل 25 ذهباً إلى زمردة", _exchange)
 	_add_button(_shop, "شراء 5 كرزات - 30 ذهباً", _buy_cherries)
-	_add_button(_shop, "شراء درع - 30 ذهباً", _buy_shield)
-	_add_button(_shop, "شراء زهرة - 50 ذهباً", _buy_flower)
+	_add_button(_shop, "شراء درع - 30 ذهب", _buy_shield)
+	_add_button(_shop, "شراء زهرة - 50 ذهب", _buy_flower)
 	_add_button(_shop, "حزمة المغامر: 3 دروع + 3 زهور + 25 كرز - 15 زمردة", _buy_bundle)
 	_add_button(_shop, "زيادة الوقت عند الخسارة: 15 ثانية / زمردة", _time_info)
 	_add_button(_shop, "عودة", _close_shop)
@@ -124,7 +147,7 @@ func _build() -> void:
 	loading_layout.add_theme_constant_override("separation", 18)
 	_loading_panel.add_child(loading_layout)
 	_loading_label = Label.new()
-	_loading_label.text = "نجهّز الغابة لك"
+	_loading_label.text = "نجهّز المرحلة التجريبية"
 	_loading_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_loading_label.add_theme_font_size_override("font_size", 32)
 	loading_layout.add_child(_loading_label)
@@ -155,14 +178,17 @@ func _start_game() -> void:
 	GameManager.current_level = 1
 	_menu.visible = false
 	_shop.visible = false
+	var status := ResourceLoader.load_threaded_get_status(STAGE_SCENE_PATH)
+	if status == ResourceLoader.THREAD_LOAD_LOADED:
+		_stage_loading = true
+		_enter_loaded_stage()
+		return
 	_loading_panel.visible = true
-	_loading_label.text = "نجهّز الغابة لك"
+	_loading_label.text = "نجهّز المرحلة التجريبية"
 	_loading_detail.text = "تحميل المرحلة ومواردها المحفوظة..."
 	_loading_bar.value = 0.0
 	_stage_loading = true
 	_preload_stage()
-	if ResourceLoader.load_threaded_get_status(STAGE_SCENE_PATH) == ResourceLoader.THREAD_LOAD_LOADED:
-		_enter_loaded_stage()
 
 func _enter_loaded_stage() -> void:
 	if not _stage_loading:
@@ -172,16 +198,18 @@ func _enter_loaded_stage() -> void:
 	_loading_detail.text = "اكتمل تجهيز المرحلة"
 	var packed_stage := ResourceLoader.load_threaded_get(STAGE_SCENE_PATH) as PackedScene
 	if packed_stage == null:
+		_loading_panel.visible = true
 		_loading_label.text = "تعذر فتح المرحلة"
 		return
 	GameManager.cached_stage = packed_stage
 	var error := get_tree().change_scene_to_packed(packed_stage)
 	if error != OK:
+		_loading_panel.visible = true
 		_loading_label.text = "تعذر فتح المرحلة"
 		_loading_detail.text = "رمز الخطأ: %s" % error
 
 func _select_level() -> void:
-	_status.text = "المتاح حالياً: المرحلة التجريبية الأولى. المراحل الأخرى ستضاف لاحقاً."
+	_status.text = "المتاح حالياً: النموذج التجريبي. المراحل النهائية ستُصمم لاحقاً."
 
 func _open_shop() -> void:
 	_menu.visible = false
