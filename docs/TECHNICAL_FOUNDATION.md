@@ -40,3 +40,12 @@
 - Fire hazards: `scripts/fire_hazard.gd` supports periodic spark emitters and fire pools. Spark hits deal 20% of maximum health and are blocked by the shield; accepted spark hits trigger three seconds of post-hit protection. A fire pool with an escape route deals 20 damage each second while the player remains inside (continuous fire damage intentionally bypasses the three-second post-hit protection, while the shield still blocks it). A fire pool with no escape route causes immediate abyss-style death. Attach each hazard script to an `Area3D` with a suitable `CollisionShape3D`.
 - `scripts/damage_source.gd` remains available as a reusable non-blocking Area3D damage source. Landing-impact damage values remain unconfigured.
 - Android export and CI workflows are maintained separately in the repository.
+
+
+## Campaign and stage content architecture
+
+- `scripts/stage_catalog.gd` defines the 15-stage campaign: three introductory mixed forest stages, seven biome stages (desert, volcanic, freshwater, ocean, ice, rainforest, and crystal), two science-fiction stages, and three special stages.
+- `scripts/stage_visual_catalog.gd` maps each stage to its lightweight environment prop cards, ground texture, palette, lighting, and optional grass/root layers. `scripts/forest_stage_visuals.gd` builds the selected theme using instanced crossed texture cards and a low-density ground mesh.
+- `scripts/stage_content_director.gd` enables only the hazard families intended for the selected stage. The current stage scene remains the shared mechanics prototype; distinct production obstacle layouts and final art passes are still under construction.
+- Main campaign progress (stages 1–12), completed-stage records, and campaign start time are saved locally. Stages 13–15 unlock by completing all first 12 stages within 48 hours or by spending 30 emeralds.
+- CI includes a stage-catalog smoke check that loads every referenced stage prop and ground/roof/grass texture before Android export.

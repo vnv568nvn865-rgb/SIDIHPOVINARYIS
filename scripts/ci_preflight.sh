@@ -40,6 +40,9 @@ run_stage "Prepare bundled CC0 forest assets" "$LOG_DIR/assets.log" bash scripts
 run_stage "Import and scan project resources" "$LOG_DIR/import.log" \
   "$GODOT_BIN" --headless --editor --path "$ROOT_DIR" --quit
 
+run_stage "Validate all campaign stage catalogs and biome textures" "$LOG_DIR/stage-assets.log" \
+  "$GODOT_BIN" --headless --path "$ROOT_DIR" --script res://scripts/stage_asset_smoke.gd
+
 run_stage "Boot configured main scene and compile its dependencies (headless)" "$LOG_DIR/main-scene.log" \
   "$GODOT_BIN" --headless --path "$ROOT_DIR" --quit-after 60
 

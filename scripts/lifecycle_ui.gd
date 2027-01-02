@@ -18,6 +18,7 @@ var _time15_button: Button
 var _time60_button: Button
 var _health_bar: ProgressBar
 var _time_label: Label
+var _stage_name_label: Label
 var _health_label: Label
 var _damage_flash: ColorRect
 var _protection_frame: Panel
@@ -124,6 +125,20 @@ func _build_ui() -> void:
 	_time_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.55, 1.0))
 	_time_label.text = "الوقت 04:10"
 	root.add_child(_time_label)
+
+	_stage_name_label = Label.new()
+	_stage_name_label.anchor_left = 0.5
+	_stage_name_label.anchor_right = 0.5
+	_stage_name_label.offset_left = -190.0
+	_stage_name_label.offset_top = 48.0
+	_stage_name_label.offset_right = 190.0
+	_stage_name_label.offset_bottom = 74.0
+	_stage_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_stage_name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_stage_name_label.add_theme_font_size_override("font_size", 18)
+	_stage_name_label.add_theme_color_override("font_color", Color(0.88, 0.94, 0.82, 0.95))
+	_stage_name_label.text = StageCatalog.get_stage_name(GameManager.current_level)
+	root.add_child(_stage_name_label)
 
 	_health_bar = ProgressBar.new()
 	_health_bar.show_percentage = false
