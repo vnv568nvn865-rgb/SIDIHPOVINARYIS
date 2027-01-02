@@ -7,11 +7,11 @@ signal player_defeated(reason: String)
 signal protection_changed(active: bool, remaining: float)
 signal shield_changed(active: bool, remaining: float)
 
-@export var walk_speed := 2.5
-@export var run_speed := 5.0
-@export var ground_acceleration := 28.0
-@export var ground_deceleration := 32.0
-@export var ground_turn_rate := 42.0
+@export var walk_speed := 3.5
+@export var run_speed := 7.0
+@export var ground_acceleration := 34.0
+@export var ground_deceleration := 38.0
+@export var ground_turn_rate := 48.0
 @export var look_sensitivity := 0.0045
 @export var jump_height := 1.0
 @export var double_jump_height := 2.0
@@ -196,7 +196,7 @@ func _physics_process(delta: float) -> void:
 	var direction := camera_pivot.global_basis * local_direction
 	direction.y = 0.0
 	direction = direction.normalized() if direction.length_squared() > 0.0025 else Vector3.ZERO
-	var speed := walk_speed if strength <= 0.55 else run_speed
+	var speed := walk_speed if strength <= 0.42 else run_speed
 	if crouched:
 		speed = walk_speed * 0.5
 	var target := direction * speed * strength

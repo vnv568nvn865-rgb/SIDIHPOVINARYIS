@@ -21,6 +21,8 @@ var _margin := 0.0
 @export_range(4.0, 30.0, 0.5) var joystick_response := 22.0
 @export_range(0.05, 0.25, 0.01) var joystick_deadzone := 0.13
 @export_range(0.0, 0.06, 0.005) var joystick_inward_offset := 0.025
+@export_range(0.10, 0.35, 0.01) var joystick_axis_snap_threshold := 0.22
+@export_range(1.0, 2.0, 0.05) var joystick_axis_dominance := 1.25
 
 func _ready() -> void:
 	# Keep the overlay out of GUI hit-testing so unhandled right-side
@@ -87,7 +89,14 @@ func _update_joystick(p: Vector2) -> void:
 	_set_joystick(((p - _joystick_center) / maxf(_joystick_radius, 1.0)).limit_length(1.0))
 
 func _set_joystick(v: Vector2) -> void:
-	_joystick_target = Vector2.ZERO if v.length() < joystick_deadzone else v
+	var filtered := v
+	# Snap small unintended thumb drift to the dominant cardinal axis.
+	# Strong deliberate diagonal input remains fully available.
+	if absf(filtered.y) >= 0.30 and absf(filtered.x) < joystick_axis_snap_threshold and absf(filtered.y) >= absf(filtered.x) * joystick_axis_dominance:
+		filtered.x = 0.0
+	elif absf(filtered.x) >= 0.30 and absf(filtered.y) < joystick_axis_snap_threshold and absf(filtered.x) >= absf(filtered.y) * joystick_axis_dominance:
+		filtered.y = 0.0
+	_joystick_target = Vector2.ZERO if filtered.length() < joystick_deadzone else filtered
 	queue_redraw()
 
 func _draw() -> void:

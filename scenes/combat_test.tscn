@@ -22,13 +22,13 @@
 radius = 0.35
 height = 1.8
 [sub_resource type="BoxShape3D" id="FloorFrontShape"]
-size = Vector3(8, 0.4, 50.5)
+size = Vector3(8, 0.4, 70.7)
 [sub_resource type="BoxMesh" id="FloorFrontMesh"]
-size = Vector3(8, 0.4, 50.5)
+size = Vector3(8, 0.4, 70.7)
 [sub_resource type="BoxShape3D" id="FloorBackShape"]
-size = Vector3(8, 0.4, 57.5)
+size = Vector3(8, 0.4, 80.5)
 [sub_resource type="BoxMesh" id="FloorBackMesh"]
-size = Vector3(8, 0.4, 57.5)
+size = Vector3(8, 0.4, 80.5)
 [sub_resource type="BoxShape3D" id="AbyssTriggerShape"]
 size = Vector3(8, 7, 2.75)
 [sub_resource type="BoxMesh" id="AbyssBottomMesh"]
@@ -37,9 +37,9 @@ size = Vector3(7.8, 0.1, 3.8)
 albedo_color = Color(0.005, 0.008, 0.015, 1)
 roughness = 1.0
 [sub_resource type="BoxShape3D" id="WallShape"]
-size = Vector3(0.4, 4, 112)
+size = Vector3(0.4, 4, 156.8)
 [sub_resource type="BoxMesh" id="WallMesh"]
-size = Vector3(0.4, 4, 112)
+size = Vector3(0.4, 4, 156.8)
 [sub_resource type="BoxShape3D" id="BeamShape"]
 size = Vector3(4.5, 0.35, 0.6)
 [sub_resource type="BoxMesh" id="BeamMesh"]
@@ -80,11 +80,11 @@ groups = ["player"]
 script = ExtResource("player")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
-position = Vector3(0, 0.9, 0)
+position = Vector3(0, 0.9, -16.8)
 shape = SubResource("PlayerCapsule")
 
 [node name="CameraPivot" type="Node3D" parent="Player"]
-position = Vector3(0, 1.62, 0)
+position = Vector3(0, 1.62, -16.8)
 
 [node name="Camera3D" type="Camera3D" parent="Player/CameraPivot"]
 current = true
@@ -93,7 +93,7 @@ keep_aspect = 0
 near = 0.05
 
 [node name="FloorFront" type="StaticBody3D" parent="."]
-position = Vector3(0, 0, 20.75)
+position = Vector3(0, 0, 12.25)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="FloorFront"]
 shape = SubResource("FloorFrontShape")
 [node name="Mesh" type="MeshInstance3D" parent="FloorFront"]
@@ -101,7 +101,7 @@ mesh = SubResource("FloorFrontMesh")
 surface_material_override/0 = SubResource("FloorMaterial")
 
 [node name="FloorBack" type="StaticBody3D" parent="."]
-position = Vector3(0, 0, -36.0)
+position = Vector3(0, 0, -67.2)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="FloorBack"]
 shape = SubResource("FloorBackShape")
 [node name="Mesh" type="MeshInstance3D" parent="FloorBack"]
@@ -109,17 +109,17 @@ mesh = SubResource("FloorBackMesh")
 surface_material_override/0 = SubResource("FloorMaterial")
 
 [node name="AbyssZone" type="Area3D" parent="."]
-position = Vector3(0, -3.9, -5.875)
+position = Vector3(0, -3.9, -25.025)
 script = ExtResource("abyss_script")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="AbyssZone"]
 shape = SubResource("AbyssTriggerShape")
 [node name="AbyssBottom" type="MeshInstance3D" parent="."]
-position = Vector3(0, -8.5, -5.875)
+position = Vector3(0, -8.5, -25.025)
 mesh = SubResource("AbyssBottomMesh")
 surface_material_override/0 = SubResource("AbyssMaterial")
 
 [node name="WestWall" type="StaticBody3D" parent="."]
-position = Vector3(-4.2, 2, -10)
+position = Vector3(-4.2, 2, -30.8)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="WestWall"]
 shape = SubResource("WallShape")
 [node name="Mesh" type="MeshInstance3D" parent="WestWall"]
@@ -127,7 +127,7 @@ mesh = SubResource("WallMesh")
 surface_material_override/0 = SubResource("WallMaterial")
 
 [node name="EastWall" type="StaticBody3D" parent="."]
-position = Vector3(4.2, 2, -10)
+position = Vector3(4.2, 2, -30.8)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="EastWall"]
 shape = SubResource("WallShape")
 [node name="Mesh" type="MeshInstance3D" parent="EastWall"]
@@ -135,7 +135,7 @@ mesh = SubResource("WallMesh")
 surface_material_override/0 = SubResource("WallMaterial")
 
 [node name="CrouchBeam" type="StaticBody3D" parent="."]
-position = Vector3(0, 1.48, 32)
+position = Vector3(0, 1.48, 28)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CrouchBeam"]
 shape = SubResource("BeamShape")
 [node name="Mesh" type="MeshInstance3D" parent="CrouchBeam"]
@@ -143,7 +143,7 @@ mesh = SubResource("BeamMesh")
 surface_material_override/0 = SubResource("ObstacleMaterial")
 
 [node name="JumpStep" type="StaticBody3D" parent="."]
-position = Vector3(-2.1, 0.35, 27)
+position = Vector3(-2.1, 0.35, 21)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="JumpStep"]
 shape = SubResource("StepShape")
 [node name="Mesh" type="MeshInstance3D" parent="JumpStep"]
@@ -151,15 +151,15 @@ mesh = SubResource("StepMesh")
 surface_material_override/0 = SubResource("ObstacleMaterial")
 
 [node name="Crab" parent="." instance=ExtResource("crab_scene")]
-position = Vector3(0, 0.45, -13)
-path_points = PackedVector3Array(-1.5, 0.45, -13, 1.5, 0.45, -13)
+position = Vector3(0, 0.45, -35)
+path_points = PackedVector3Array(-1.5, 0.45, -35, 1.5, 0.45, -35)
 
 [node name="Wasp" parent="." instance=ExtResource("wasp_scene")]
 start_hidden = true
-path_points = PackedVector3Array(-1.2, 1.8, -12, -1.2, 1.8, -7, -1.2, 1.8, -2)
+path_points = PackedVector3Array(-1.2, 1.8, -33.6, -1.2, 1.8, -26.6, -1.2, 1.8, -19.6)
 
 [node name="WaspSpawnTrigger" type="Area3D" parent="."]
-position = Vector3(0, 1, 7)
+position = Vector3(0, 1, -7)
 script = ExtResource("spawn_script")
 enemy = NodePath("../Wasp")
 saved_point_index = 0
@@ -167,40 +167,40 @@ saved_point_index = 0
 shape = SubResource("SpawnShape")
 
 [node name="PlantCherryTest" parent="." instance=ExtResource("plant_scene")]
-position = Vector3(0, 0.7, -16)
+position = Vector3(0, 0.7, -39.2)
 
 [node name="PlantShieldTest" parent="." instance=ExtResource("plant_scene")]
-position = Vector3(0, 0.7, -24)
+position = Vector3(0, 0.7, -50.4)
 
 [node name="WaterZone" parent="." instance=ExtResource("water_scene")]
-position = Vector3(0, 0.8, -34)
+position = Vector3(0, 0.8, -64.4)
 scale = Vector3(1.4, 1, 1)
 
 [node name="Fish" parent="." instance=ExtResource("fish_scene")]
-position = Vector3(0, 0.65, -34)
-path_points = PackedVector3Array(-1.3, 0.65, -31, 1.3, 0.65, -37)
+position = Vector3(0, 0.65, -64.4)
+path_points = PackedVector3Array(-1.3, 0.65, -60.2, 1.3, 0.65, -68.6)
 
 [node name="SparkEmitter" parent="." instance=ExtResource("spark_scene")]
-position = Vector3(-2.8, 1.35, -50)
+position = Vector3(-2.8, 1.35, -86.8)
 spark_direction = Vector3(1, 0, 0)
 spark_visual_distance = 6.0
 spark_interval = 1.5
 
 [node name="ShieldBeforeSparks" parent="." instance=ExtResource("shield_scene")]
-position = Vector3(0, 0.8, -47)
+position = Vector3(0, 0.8, -82.6)
 
 [node name="FirePoolEscape" parent="." instance=ExtResource("fire_scene")]
-position = Vector3(0, 0.12, -57)
+position = Vector3(0, 0.12, -96.6)
 scale = Vector3(1.7, 1, 1.7)
 has_escape_route = true
 
 [node name="FirePoolLethalSide" parent="." instance=ExtResource("fire_scene")]
-position = Vector3(0, 0.12, -60)
+position = Vector3(0, 0.12, -100.8)
 scale = Vector3(4.0, 1, 1.0)
 has_escape_route = false
 
 [node name="Goal" type="Area3D" parent="."]
-position = Vector3(0, 0.8, -64)
+position = Vector3(0, 0.8, -106.4)
 script = ExtResource("goal_script")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Goal"]
 shape = SubResource("GoalShape")
