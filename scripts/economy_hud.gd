@@ -23,6 +23,7 @@ func _process(delta: float) -> void:
 func _build() -> void:
 	_root = Control.new()
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_root.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
 
@@ -30,7 +31,7 @@ func _build() -> void:
 	var panel := VBoxContainer.new()
 	panel.anchor_left = 1.0
 	panel.anchor_right = 1.0
-	panel.offset_left = -365.0
+	panel.offset_left = -420.0
 	panel.offset_right = -12.0
 	panel.offset_top = 70.0
 	panel.offset_bottom = 148.0
@@ -43,7 +44,7 @@ func _build() -> void:
 	panel.add_child(_wallet)
 
 	var inventory_row := HBoxContainer.new()
-	inventory_row.add_theme_constant_override("separation", 8)
+	inventory_row.add_theme_constant_override("separation", 5)
 	panel.add_child(inventory_row)
 
 	_add_resource(inventory_row, "cherry", "كرز", "+", 92)
@@ -70,14 +71,14 @@ func _add_resource(parent: HBoxContainer, resource: String, caption: String, act
 	var label := Label.new()
 	label.name = resource
 	label.text = caption + ": 0"
-	label.custom_minimum_size.x = 65.0 if resource != "shield" else 62.0
-	label.add_theme_font_size_override("font_size", 20)
+	label.custom_minimum_size.x = 58.0 if resource != "shield" else 54.0
+	label.add_theme_font_size_override("font_size", 17)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	group.add_child(label)
 	var button := Button.new()
 	button.text = action_text
-	button.custom_minimum_size = Vector2(56 if resource == "shield" else 34, 38)
-	button.add_theme_font_size_override("font_size", 16)
+	button.custom_minimum_size = Vector2(52 if resource == "shield" else 32, 34)
+	button.add_theme_font_size_override("font_size", 14)
 	button.pressed.connect(_quick_action.bind(resource))
 	group.add_child(button)
 
