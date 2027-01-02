@@ -1,0 +1,26 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/moving_bridge.gd" id="1"]
+
+[sub_resource type="BoxShape3D" id="BridgeShape"]
+size = Vector3(4.8, 0.45, 6.5)
+
+[sub_resource type="BoxMesh" id="BridgeMesh"]
+size = Vector3(4.8, 0.45, 6.5)
+
+[sub_resource type="StandardMaterial3D" id="BridgeMaterial"]
+albedo_color = Color(0.28, 0.19, 0.09, 1)
+roughness = 0.92
+
+[node name="MovingBridge" type="AnimatableBody3D"]
+script = ExtResource("1")
+travel_distance = 7.0
+travel_speed = 1.8
+pause_at_ends = 0.8
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BridgeShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("BridgeMesh")
+surface_material_override/0 = SubResource("BridgeMaterial")
