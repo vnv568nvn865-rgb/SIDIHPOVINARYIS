@@ -29,7 +29,7 @@ func _prepare_forest() -> void:
 	rng.seed = 731942
 	_hide_placeholder_art()
 	await get_tree().process_frame
-	_load_models_incrementally()
+	await _load_models_incrementally()
 	await get_tree().process_frame
 	if trees.is_empty() or grasses.is_empty():
 		push_error("Forest assets did not load; refusing to build placeholder forest.")
