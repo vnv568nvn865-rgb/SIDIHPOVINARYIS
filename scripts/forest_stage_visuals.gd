@@ -6,6 +6,12 @@ const COURSE_END_Z := -309.0
 const TREE_SIDES: Array[float] = [-1.0, 1.0]
 
 func _ready() -> void:
+	# The parent is still finalizing its children during this callback.
+	# Defer all additions until the scene tree is ready.
+	_build_stage.call_deferred()
+
+
+func _build_stage() -> void:
 	var stage_root := get_parent() as Node3D
 	if stage_root == null:
 		push_error("ForestStageVisuals requires a Node3D stage root.")
