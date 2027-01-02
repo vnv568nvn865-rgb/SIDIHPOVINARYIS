@@ -264,7 +264,9 @@ func _build_ground() -> void:
 	var ground := MeshInstance3D.new()
 	ground.name = "ContinuousNaturalForestFloor"
 	ground.mesh = mesh
-	var ground_material := ShaderMaterial.new()\n\tground_material.shader = load("res://assets/forest/forest_ground.gdshader") as Shader\n\tground.material_override = ground_material
+	var ground_material := ShaderMaterial.new()
+	ground_material.shader = load("res://assets/forest/forest_ground.gdshader") as Shader
+	ground.material_override = ground_material
 	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ground.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 	add_child(ground)
