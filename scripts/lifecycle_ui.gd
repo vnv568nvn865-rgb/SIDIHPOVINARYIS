@@ -49,9 +49,9 @@ func _build_ui() -> void:
 	_protection_frame = Panel.new()
 	_protection_frame.anchor_left = 1.0
 	_protection_frame.anchor_right = 1.0
-	_protection_frame.offset_left = -278.0
+	_protection_frame.offset_left = -290.0
 	_protection_frame.offset_top = 66.0
-	_protection_frame.offset_right = -12.0
+	_protection_frame.offset_right = -18.0
 	_protection_frame.offset_bottom = 112.0
 	_protection_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var frame_style := StyleBoxFlat.new()
@@ -66,37 +66,37 @@ func _build_ui() -> void:
 	_time_label = Label.new()
 	_time_label.anchor_left = 0.5
 	_time_label.anchor_right = 0.5
-	_time_label.offset_left = -100.0
+	_time_label.offset_left = -110.0
 	_time_label.offset_top = 12.0
-	_time_label.offset_right = 100.0
-	_time_label.offset_bottom = 48.0
+	_time_label.offset_right = 110.0
+	_time_label.offset_bottom = 50.0
 	_time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_time_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_time_label.add_theme_font_size_override("font_size", 26)
+	_time_label.add_theme_font_size_override("font_size", 30)
 	_time_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.55, 1.0))
 	_time_label.text = "الوقت 04:10"
 	root.add_child(_time_label)
 
 	_health_bar = ProgressBar.new()
 	_health_bar.show_percentage = false
-	_health_bar.custom_minimum_size = Vector2(250, 30)
+	_health_bar.custom_minimum_size = Vector2(260, 34)
 	_health_bar.anchor_left = 1.0
 	_health_bar.anchor_right = 1.0
-	_health_bar.offset_left = -270.0
+	_health_bar.offset_left = -286.0
 	_health_bar.offset_top = 72.0
-	_health_bar.offset_right = -20.0
-	_health_bar.offset_bottom = 102.0
+	_health_bar.offset_right = -22.0
+	_health_bar.offset_bottom = 106.0
 	root.add_child(_health_bar)
 
 	_health_label = Label.new()
 	_health_label.anchor_left = 1.0
 	_health_label.anchor_right = 1.0
-	_health_label.offset_left = -270.0
-	_health_label.offset_top = 106.0
-	_health_label.offset_right = -20.0
-	_health_label.offset_bottom = 134.0
+	_health_label.offset_left = -286.0
+	_health_label.offset_top = 110.0
+	_health_label.offset_right = -22.0
+	_health_label.offset_bottom = 140.0
 	_health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_health_label.add_theme_font_size_override("font_size", 20)
+	_health_label.add_theme_font_size_override("font_size", 22)
 	_health_label.text = "الصحة 100 / 100"
 	root.add_child(_health_label)
 
@@ -108,13 +108,14 @@ func _build_ui() -> void:
 
 	_pause_button = Button.new()
 	_pause_button.text = "Ⅱ"
-	_pause_button.custom_minimum_size = Vector2(54, 48)
+	_pause_button.custom_minimum_size = Vector2(58, 52)
 	_pause_button.anchor_left = 1.0
 	_pause_button.anchor_right = 1.0
-	_pause_button.offset_left = -70.0
+	_pause_button.offset_left = -76.0
 	_pause_button.offset_top = 12.0
-	_pause_button.offset_right = -16.0
-	_pause_button.offset_bottom = 60.0
+	_pause_button.offset_right = -18.0
+	_pause_button.offset_bottom = 64.0
+	_pause_button.add_theme_font_size_override("font_size", 28)
 	_pause_button.pressed.connect(func() -> void: pause_requested.emit())
 	root.add_child(_pause_button)
 
@@ -123,9 +124,9 @@ func _build_ui() -> void:
 	_panel.anchor_top = 0.5
 	_panel.anchor_right = 0.5
 	_panel.anchor_bottom = 0.5
-	_panel.offset_left = -210.0
+	_panel.offset_left = -minf(330.0, get_viewport().get_visible_rect().size.x * 0.44)
 	_panel.offset_top = -145.0
-	_panel.offset_right = 210.0
+	_panel.offset_right = minf(330.0, get_viewport().get_visible_rect().size.x * 0.44)
 	_panel.offset_bottom = 145.0
 	_panel.visible = false
 	_panel.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -136,29 +137,34 @@ func _build_ui() -> void:
 	_panel.add_child(layout)
 	_title = Label.new()
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title.add_theme_font_size_override("font_size", 30)
+	_title.add_theme_font_size_override("font_size", 32)
 	layout.add_child(_title)
 	_description = Label.new()
 	_description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_description.add_theme_font_size_override("font_size", 21)
 	layout.add_child(_description)
 	_primary_button = Button.new()
-	_primary_button.custom_minimum_size.y = 54
+	_primary_button.custom_minimum_size.y = 58
+	_primary_button.add_theme_font_size_override("font_size", 22)
 	_primary_button.pressed.connect(_on_primary_pressed)
 	layout.add_child(_primary_button)
 	_secondary_button = Button.new()
-	_secondary_button.custom_minimum_size.y = 48
+	_secondary_button.custom_minimum_size.y = 54
+	_secondary_button.add_theme_font_size_override("font_size", 22)
 	_secondary_button.text = "إعادة المحاولة"
 	_secondary_button.pressed.connect(func() -> void: retry_requested.emit())
 	layout.add_child(_secondary_button)
 	_time15_button = Button.new()
 	_time15_button.text = "زيادة 15 ثانية - زمردة واحدة"
-	_time15_button.custom_minimum_size.y = 44
+	_time15_button.custom_minimum_size.y = 48
+	_time15_button.add_theme_font_size_override("font_size", 20)
 	_time15_button.pressed.connect(func() -> void: GameManager.buy_time_extension(15))
 	layout.add_child(_time15_button)
 	_time60_button = Button.new()
 	_time60_button.text = "زيادة 60 ثانية - 3 زمردات"
-	_time60_button.custom_minimum_size.y = 44
+	_time60_button.custom_minimum_size.y = 48
+	_time60_button.add_theme_font_size_override("font_size", 20)
 	_time60_button.pressed.connect(func() -> void: GameManager.buy_time_extension(60))
 	layout.add_child(_time60_button)
 
