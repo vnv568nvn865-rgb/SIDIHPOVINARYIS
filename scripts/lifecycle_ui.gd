@@ -44,10 +44,10 @@ func _build_ui() -> void:
 	_protection_frame = Panel.new()
 	_protection_frame.anchor_left = 1.0
 	_protection_frame.anchor_right = 1.0
-	_protection_frame.offset_left = -224.0
+	_protection_frame.offset_left = -278.0
 	_protection_frame.offset_top = 66.0
 	_protection_frame.offset_right = -12.0
-	_protection_frame.offset_bottom = 102.0
+	_protection_frame.offset_bottom = 112.0
 	_protection_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var frame_style := StyleBoxFlat.new()
 	frame_style.bg_color = Color(0.0, 0.0, 0.0, 0.0)
@@ -60,24 +60,24 @@ func _build_ui() -> void:
 
 	_health_bar = ProgressBar.new()
 	_health_bar.show_percentage = false
-	_health_bar.custom_minimum_size = Vector2(200, 24)
+	_health_bar.custom_minimum_size = Vector2(250, 30)
 	_health_bar.anchor_left = 1.0
 	_health_bar.anchor_right = 1.0
-	_health_bar.offset_left = -216.0
+	_health_bar.offset_left = -270.0
 	_health_bar.offset_top = 72.0
 	_health_bar.offset_right = -20.0
-	_health_bar.offset_bottom = 96.0
+	_health_bar.offset_bottom = 102.0
 	root.add_child(_health_bar)
 
 	_health_label = Label.new()
 	_health_label.anchor_left = 1.0
 	_health_label.anchor_right = 1.0
-	_health_label.offset_left = -216.0
-	_health_label.offset_top = 100.0
+	_health_label.offset_left = -270.0
+	_health_label.offset_top = 106.0
 	_health_label.offset_right = -20.0
-	_health_label.offset_bottom = 126.0
+	_health_label.offset_bottom = 134.0
 	_health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_health_label.add_theme_font_size_override("font_size", 18)
+	_health_label.add_theme_font_size_override("font_size", 20)
 	_health_label.text = "الصحة 100 / 100"
 	root.add_child(_health_label)
 
