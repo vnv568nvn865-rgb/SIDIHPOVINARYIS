@@ -59,7 +59,7 @@ func _style_existing_course() -> void:
 	floor_material.albedo_color = Color(0.19, 0.27, 0.15)
 	floor_material.roughness = 1.0
 	floor_material.uv1_scale = Vector3(2.0, 2.0, 2.0)
-	for node_name in ["FloorFront/Mesh", "FloorBack/Mesh"]:
+	for node_name in ["FloorFront/Mesh", "FloorBack/Mesh", "FloorEnd/Mesh"]:
 		var mesh_instance := get_node_or_null(node_name) as MeshInstance3D
 		if mesh_instance != null:
 			mesh_instance.material_override = floor_material
