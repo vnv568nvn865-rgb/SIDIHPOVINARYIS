@@ -117,17 +117,6 @@ func _hide_placeholder_art() -> void:
 			if group != null:
 				group.visible = false
 
-func _load_models() -> void:
-	for path in TREE_PATHS:
-		var mesh := _load_mesh(path)
-		if mesh != null:
-			trees.append(mesh)
-			leaves.append(_leaf_only(mesh))
-	for path in GRASS_PATHS:
-		var mesh := _load_mesh(path)
-		if mesh != null:
-			grasses.append(mesh)
-
 func _load_mesh(path: String) -> Mesh:
 	var packed := load(path) as PackedScene
 	if packed == null:
