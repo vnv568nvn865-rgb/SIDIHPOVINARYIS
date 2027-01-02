@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="bark" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#3d291d"/><stop offset=".35" stop-color="#98613b"/><stop offset=".62" stop-color="#c18a57"/><stop offset="1" stop-color="#4b3020"/></linearGradient>
+ <radialGradient id="leaf"><stop stop-color="#b9df61"/><stop offset=".58" stop-color="#4f9632"/><stop offset="1" stop-color="#174526"/></radialGradient>
+ <radialGradient id="leaf2"><stop stop-color="#d2eb83"/><stop offset=".7" stop-color="#6baa3b"/><stop offset="1" stop-color="#28572d"/></radialGradient>
+</defs>
+<g stroke="#153b25" stroke-width="16" stroke-linejoin="round">
+ <path d="M508 38 C405 15 335 90 326 177 C209 142 122 235 158 338 C54 395 95 526 198 556 C145 678 265 768 367 704 C420 819 570 811 620 720 C733 799 866 711 825 602 C951 551 934 412 833 372 C895 256 797 151 695 182 C655 78 572 28 508 38Z" fill="#174527"/>
+ <g fill="url(#leaf)">
+ <ellipse cx="300" cy="280" rx="160" ry="172"/><ellipse cx="492" cy="190" rx="178" ry="170"/><ellipse cx="700" cy="260" rx="172" ry="176"/><ellipse cx="785" cy="445" rx="150" ry="165"/><ellipse cx="650" cy="590" rx="180" ry="170"/><ellipse cx="430" cy="610" rx="178" ry="175"/><ellipse cx="235" cy="475" rx="145" ry="165"/><ellipse cx="520" cy="405" rx="210" ry="190"/>
+ </g>
+ <g fill="url(#leaf2)" stroke="none">
+ <ellipse cx="255" cy="265" rx="65" ry="72"/><ellipse cx="440" cy="150" rx="76" ry="65"/><ellipse cx="635" cy="210" rx="74" ry="70"/><ellipse cx="790" cy="380" rx="63" ry="68"/><ellipse cx="665" cy="570" rx="72" ry="68"/><ellipse cx="430" cy="570" rx="78" ry="75"/><ellipse cx="235" cy="455" rx="62" ry="70"/><ellipse cx="515" cy="365" rx="92" ry="82"/>
+ </g>
+</g>
+<path d="M464 1024 C473 850 444 715 470 574 C422 493 340 438 270 380 L302 350 C385 411 450 451 490 515 C523 420 585 337 685 260 L715 292 C620 386 557 470 536 580 C559 677 631 735 755 786 L726 824 C625 791 563 728 519 652 C510 802 532 918 548 1024Z" fill="url(#bark)" stroke="#3b271d" stroke-width="13"/>
+<path d="M482 1000 C485 835 470 710 500 590 M490 532 Q405 438 300 372 M535 580 Q574 420 690 292" fill="none" stroke="#e1ad79" stroke-width="15" opacity=".45"/>
+<g fill="none" stroke="#5d3926" stroke-width="24" stroke-linecap="round"><path d="M480 850 Q370 900 290 1000"/><path d="M520 860 Q645 920 750 1010"/><path d="M490 915 Q445 960 430 1020"/></g>
+</svg>

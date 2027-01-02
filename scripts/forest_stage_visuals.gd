@@ -23,7 +23,7 @@ func _ready() -> void:
 func _prepare_forest() -> void:
 	rng.seed = 731942
 	var prep_started := Time.get_ticks_msec()
-	print("[FOREST_PREP] begin; forest_detail_mode=prebaked_impostors; estimated_tree_grass_triangles_under_2000")
+	print("[FOREST_PREP] begin; forest_detail_mode=prebaked_impostors; crossed_tree_cards_four_triangles_each")
 	await get_tree().process_frame
 	await _load_models_incrementally()
 	_log_prep_phase("asset_load", prep_started)
@@ -338,6 +338,10 @@ func _set_lighting() -> void:
 	var world := get_parent().get_node_or_null("ForestStageEnvironment/WorldEnvironment") as WorldEnvironment
 	if world != null and world.environment != null:
 		var env := world.environment
+		env.background_mode = Environment.BG_COLOR
+		env.background_color = Color(0.025, 0.055, 0.032, 1.0)
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.ambient_light_color = Color(0.46, 0.56, 0.36, 1.0)
 		env.fog_enabled = true
 		env.fog_light_color = Color(0.48, 0.57, 0.43)
 		env.fog_density = 0.00065
