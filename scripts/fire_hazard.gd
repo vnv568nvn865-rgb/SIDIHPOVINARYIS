@@ -47,13 +47,16 @@ func _physics_process(delta: float) -> void:
 		return
 	if _player_inside == null or not is_instance_valid(_player_inside):
 		return
+	# An inescapable pool is lethal only when the player has no active shield.
+	# If the shield expires while the player remains inside, defeat occurs then.
+	if not has_escape_route:
+		if not _player_inside.is_shield_active():
+			_player_inside.force_defeat("inescapable_fire")
+		return
 	_elapsed += delta
 	if _elapsed < damage_interval:
 		return
 	_elapsed = 0.0
-	if not has_escape_route:
-		_player_inside.force_defeat("inescapable_fire")
-		return
 	_player_inside.apply_damage(_player_inside.maximum_health * damage_per_hit / 100.0, "fire", true)
 
 func _emit_spark() -> void:
@@ -66,7 +69,7 @@ func _on_body_entered(body: Node3D) -> void:
 	if body is PlayerController:
 		_player_inside = body as PlayerController
 		_elapsed = 0.0
-		if not has_escape_route:
+		if not has_escape_route and not _player_inside.is_shield_active():
 			_player_inside.force_defeat("inescapable_fire")
 
 func _on_body_exited(body: Node3D) -> void:

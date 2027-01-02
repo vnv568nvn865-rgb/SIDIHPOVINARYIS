@@ -3,6 +3,8 @@ class_name EnemyController
 
 enum EnemyType { FLYING_WASP, PATROL_CRAB, WATER_FISH, CARNIVOROUS_PLANT }
 
+const SHIELD_PICKUP_SCENE := preload("res://scenes/pickups/shield_pickup.tscn")
+
 @export var enemy_type: EnemyType = EnemyType.FLYING_WASP
 @export_range(0.0, 100.0, 1.0) var contact_damage := 20.0
 @export_range(0.1, 12.0, 0.1) var movement_speed := 2.0
@@ -10,6 +12,8 @@ enum EnemyType { FLYING_WASP, PATROL_CRAB, WATER_FISH, CARNIVOROUS_PLANT }
 @export var start_hidden := false
 @export var one_way_path := true
 @export var lethal_plant := false
+@export var drops_shield_on_death := false
+@export_range(1.0, 60.0, 1.0) var dropped_shield_duration := 10.0
 
 var _path_index := 1
 var _path_direction := 1
@@ -103,6 +107,12 @@ func kill() -> void:
 	_dead = true
 	monitoring = false
 	monitorable = false
+	if drops_shield_on_death:
+		var pickup := SHIELD_PICKUP_SCENE.instantiate() as ShieldPickup
+		if pickup != null:
+			pickup.duration = dropped_shield_duration
+			get_tree().current_scene.add_child(pickup)
+			pickup.global_position = global_position + Vector3.UP * 0.65
 	if enemy_type == EnemyType.FLYING_WASP or enemy_type == EnemyType.WATER_FISH:
 		var fall_tween := create_tween()
 		fall_tween.tween_property(self, "position:y", position.y - 8.0, 0.65)
