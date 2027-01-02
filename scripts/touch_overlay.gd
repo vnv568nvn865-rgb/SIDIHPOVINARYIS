@@ -18,7 +18,7 @@ var _joystick_radius := 1.0
 var _margin := 0.0
 
 # Smooths rapid thumb movement without making the controls feel sluggish.
-@export_range(4.0, 24.0, 0.5) var joystick_response := 10.0
+@export_range(4.0, 30.0, 0.5) var joystick_response := 22.0
 @export_range(0.05, 0.25, 0.01) var joystick_deadzone := 0.13
 @export_range(0.0, 0.06, 0.005) var joystick_inward_offset := 0.025
 

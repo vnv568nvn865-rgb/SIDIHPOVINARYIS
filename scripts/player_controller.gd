@@ -9,8 +9,9 @@ signal shield_changed(active: bool, remaining: float)
 
 @export var walk_speed := 2.5
 @export var run_speed := 5.0
-@export var ground_acceleration := 18.0
-@export var ground_deceleration := 22.0
+@export var ground_acceleration := 28.0
+@export var ground_deceleration := 32.0
+@export var ground_turn_rate := 42.0
 @export var look_sensitivity := 0.0045
 @export var jump_height := 1.0
 @export var double_jump_height := 2.0
@@ -200,9 +201,14 @@ func _physics_process(delta: float) -> void:
 		speed = walk_speed * 0.5
 	var target := direction * speed * strength
 	if is_on_floor():
-		var rate := ground_acceleration if direction != Vector3.ZERO else ground_deceleration
-		velocity.x = move_toward(velocity.x, target.x, rate * delta)
-		velocity.z = move_toward(velocity.z, target.z, rate * delta)
+		var x_rate := ground_deceleration if is_zero_approx(target.x) else ground_acceleration
+		var z_rate := ground_deceleration if is_zero_approx(target.z) else ground_acceleration
+		if velocity.x * target.x < -0.01:
+			x_rate = ground_turn_rate
+		if velocity.z * target.z < -0.01:
+			z_rate = ground_turn_rate
+		velocity.x = move_toward(velocity.x, target.x, x_rate * delta)
+		velocity.z = move_toward(velocity.z, target.z, z_rate * delta)
 	else:
 		var air_rate := air_acceleration if direction != Vector3.ZERO else air_deceleration
 		velocity.x = move_toward(velocity.x, target.x, air_rate * delta)
