@@ -119,7 +119,7 @@ func _build_natural_boundaries() -> void:
 	var row := 0
 	for z in range(24, -310, -15):
 		for side in [-1.0, 1.0]:
-			var x := side * _rng.randf_range(4.0, 5.2)
+			var x: float = side * _rng.randf_range(4.0, 5.2)
 			var trunk := _mesh_node("TreeTrunk_%02d_%d" % [row, int(side)], trunk_mesh, _bark)
 			trunk.position = Vector3(x, 3.25, float(z) + _rng.randf_range(-2.0, 2.0))
 			trunk.rotation.z = _rng.randf_range(-0.045, 0.045)
